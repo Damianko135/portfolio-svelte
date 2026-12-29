@@ -1,14 +1,12 @@
-import { dev } from '$app/environment';
+import { dev } from '$app/env';
 import type { Browser, BrowserWorker } from '@cloudflare/puppeteer';
-import type { Fetcher } from '@cloudflare/workers-types';
-
 // Cache browser instance to reuse sessions and avoid rate limits
 let cachedBrowser: Browser | null = null;
 let browserLastUsed = 0;
 const BROWSER_REUSE_TIMEOUT = 50000; // Keep browser alive for 50 seconds
 
 // Function to get or create a browser instance
-export async function getBrowser(browserBinding: Fetcher) {
+export async function getBrowser(browserBinding: BrowserRun) {
 	const puppeteer = await import('@cloudflare/puppeteer');
 	const now = Date.now();
 

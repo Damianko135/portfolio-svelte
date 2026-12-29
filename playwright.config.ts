@@ -1,4 +1,4 @@
-import { defineConfig, devices } from '@playwright/test';
+import { defineConfig } from '@playwright/test';
 
 export default defineConfig({
 	testDir: 'tests',
@@ -7,13 +7,13 @@ export default defineConfig({
 	fullyParallel: true,
 	reporter: 'list',
 	use: {
-		baseURL: process.env.BASE_URL || 'http://localhost:5173',
+		baseURL: process.env['BASE_URL'] || 'http://localhost:5173',
 		headless: true,
 		viewport: { width: 1280, height: 720 }
 	},
 	webServer: {
 		command: 'pnpm dev',
-		url: process.env.BASE_URL || 'http://localhost:5173',
+		url: process.env['BASE_URL'] || 'http://localhost:5173',
 		reuseExistingServer: true,
 		timeout: 120_000
 	}

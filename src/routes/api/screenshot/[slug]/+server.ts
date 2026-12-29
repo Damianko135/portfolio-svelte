@@ -1,8 +1,9 @@
-import { getCachedOrGenerate } from '$lib/server';
+import { getCachedOrGenerate } from '#lib/server/index.ts';
 import type { RequestHandler } from './$types';
-import projects from '$lib/data/projects.json';
-import { dev } from '$app/environment';
-import type { Project } from '$lib/types/project';
+import projects from '#lib/data/projects.json';
+import { dev } from '$app/env';
+import { env } from 'cloudflare:workers';
+import type { Project } from '#lib/types/project.ts';
 
 // Disable prerendering for this API route
 export const prerender = false;
@@ -31,7 +32,7 @@ function createPlaceholderSvg(
 	</svg>`;
 }
 
-export const GET: RequestHandler = async ({ params, platform, url }) => {
+export const GET: RequestHandler = async ({ params, url }) => {
 	const { slug } = params;
 
 	// Get the project URL from query parameter
@@ -72,8 +73,8 @@ export const GET: RequestHandler = async ({ params, platform, url }) => {
 	}
 
 	// Get Cloudflare bindings
-	const bucket = platform?.env?.SCREENSHOTS;
-	const browser = platform?.env?.MYBROWSER;
+	const bucket = env.SCREENSHOTS;
+	const browser = env.MYBROWSER;
 
 	// If bindings aren't available, return placeholder
 	if (!bucket || !browser) {

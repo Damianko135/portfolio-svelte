@@ -1,4 +1,4 @@
-import { dev } from '$app/environment';
+import { dev } from '$app/env';
 import type { Browser } from '@cloudflare/puppeteer';
 
 // Function to handle cookie banners by clicking deny/reject buttons

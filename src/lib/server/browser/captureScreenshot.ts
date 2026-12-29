@@ -1,12 +1,11 @@
-import { dev } from '$app/environment';
-import type { Fetcher } from '@cloudflare/workers-types';
+import { dev } from '$app/env';
 import { getBrowser } from './getBrowser';
 import { handleCookieBanner } from './handleCookies';
 
 // Capture screenshot using Cloudflare Browser Rendering API with Puppeteer
 export async function captureScreenshot(
 	url: string,
-	browserBinding: Fetcher
+	browserBinding: BrowserRun
 ): Promise<ArrayBuffer> {
 	try {
 		const browser = await getBrowser(browserBinding);

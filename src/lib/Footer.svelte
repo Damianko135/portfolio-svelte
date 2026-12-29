@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { Icon } from '$lib';
-	import * as m from '$lib/paraglide/messages.js';
+	import { Icon } from '#lib';
+	import * as m from '#lib/paraglide/messages.js';
 </script>
 
 <footer
@@ -45,14 +45,14 @@
 							<a href="/about" class="text-surface-300 hover:text-primary-400">{m.nav_about()}</a>
 						</li>
 						<li>
-							<a href="/projects" class="text-surface-300 hover:text-primary-400"
-								>{m.nav_projects()}</a
-							>
+							<a href="/projects" class="text-surface-300 hover:text-primary-400">
+								{m.nav_projects()}
+							</a>
 						</li>
 						<li>
-							<a href="/contact" class="text-surface-300 hover:text-primary-400"
-								>{m.nav_contact()}</a
-							>
+							<a href="/contact" class="text-surface-300 hover:text-primary-400">
+								{m.nav_contact()}
+							</a>
 						</li>
 					</ul>
 				</nav>

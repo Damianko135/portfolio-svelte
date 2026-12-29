@@ -3,8 +3,8 @@
 	import { onMount } from 'svelte';
 	import ThemeToggle from './ThemeToggle.svelte';
 	import LanguageSwitcher from './LanguageSwitcher.svelte';
-	import { Icon } from '$lib';
-	import * as m from '$lib/paraglide/messages.js';
+	import { Icon } from '#lib';
+	import * as m from '#lib/paraglide/messages.js';
 
 	let links = [
 		{ name: m.nav_home(), url: '/' },

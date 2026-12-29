@@ -1,14 +1,17 @@
-import type { Handle, HandleServerError, HandleFetch } from '@sveltejs/kit';
-import { sequence } from '@sveltejs/kit/hooks';
-import { paraglideMiddleware } from '$lib/paraglide/server';
-import { dev } from '$app/environment';
-import * as m from '$lib/paraglide/messages.js';
+import {
+	sequence,
+	type Handle,
+	type HandleServerError,
+	type HandleFetch
+} from '@sveltejs/kit/hooks';
+
+import { paraglideMiddleware } from '#lib/paraglide/server.js';
+import { dev } from '$app/env';
+import * as m from '#lib/paraglide/messages.js';
 
 // Handle Paraglide i18n
 const handleParaglide: Handle = ({ event, resolve }) =>
-	paraglideMiddleware(event.request, ({ request, locale }) => {
-		event.request = request;
-
+	paraglideMiddleware(event.request, ({ locale }) => {
 		return resolve(event, {
 			transformPageChunk: ({ html }) => html.replace('%paraglide.lang%', locale)
 		});
@@ -58,7 +61,11 @@ export const handleFetch: HandleFetch = async ({ request, fetch }) => {
 };
 
 // Handle server errors
-export const handleError: HandleServerError = async ({ error, event, status, message }) => {
+export const handleError: HandleServerError = async ({ kind, error, event }) => {
+	// Framework errors (such as a 404) carry their own status; anything thrown by our code is a 500
+	const status = kind === 'unknown' ? 500 : error.status;
+	const message = error instanceof Error ? error.message : String(error);
+
 	// Generate a simple error ID using timestamp and random
 	const errorId = `${Date.now()}-${Math.random().toString(36).substring(2, 9)}`;
 
@@ -73,7 +80,10 @@ export const handleError: HandleServerError = async ({ error, event, status, mes
 		message,
 		url: event.url.pathname,
 		method: event.request.method,
-		...(dev && { error, stack: error instanceof Error ? error.stack : undefined })
+		...(dev && {
+			error,
+			stack: error instanceof Error ? error.stack : undefined
+		})
 	});
 
 	// In production, you could send this to an error tracking service
@@ -85,7 +95,12 @@ export const handleError: HandleServerError = async ({ error, event, status, mes
 	// }
 
 	return {
-		message: dev ? message : m.error_unexpected({}, { locale }),
+		message:
+			status === 404
+				? m.error_page_not_found({}, { locale })
+				: dev
+					? message
+					: m.error_unexpected({}, { locale }),
 		errorId
 	};
 };

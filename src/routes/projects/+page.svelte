@@ -1,10 +1,10 @@
 <script lang="ts">
-	import { Icon } from '$lib';
-	import * as m from '$lib/paraglide/messages.js';
+	import { Icon } from '#lib';
+	import * as m from '#lib/paraglide/messages.js';
 	import { fade, fly } from 'svelte/transition';
 
-	const { data } = $props<import('./$types').PageData>();
-	type Project = import('$lib/types/project').Project;
+	const { data }: import('./$types').PageProps = $props();
+	type Project = import('#lib/types/project.ts').Project;
 	let projects = $derived(data.projects);
 	let visible = $state(false);
 
@@ -69,9 +69,9 @@
 						class="from-primary-500/12 to-secondary-500/12 border-primary-500/20 inline-flex items-center rounded-full border bg-linear-to-r px-6 py-3 backdrop-blur-sm"
 					>
 						<Icon icon="mdi:folder-open" class="text-primary-600 mr-2" />
-						<span class="type-kicker text-surface-700 dark:text-surface-300"
-							>{m.projects_things_i_built()}</span
-						>
+						<span class="type-kicker text-surface-700 dark:text-surface-300">
+							{m.projects_things_i_built()}
+						</span>
 					</div>
 
 					<h1 class="type-display">
@@ -129,7 +129,7 @@
 											<div class="relative overflow-hidden rounded-xl shadow-md">
 												<img
 													src={project.screenshot}
-													alt={project.name + ' screenshot'}
+													alt={getProjectName(project)}
 													class="aspect-video w-full object-cover"
 													loading="lazy"
 												/>

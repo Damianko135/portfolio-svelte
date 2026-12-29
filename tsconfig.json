@@ -1,26 +1,12 @@
 {
-	"extends": "./.svelte-kit/tsconfig.json",
+	"extends": "$app/tsconfig",
 	"compilerOptions": {
 		/* --- General --- */
 		"target": "ES2022", // modern target for better runtime performance
-		"moduleResolution": "bundler",
 		"module": "ESNext",
 		"strict": true, // enables all strict mode family options
-
-		/* --- Interop & Module Behavior --- */
-		"esModuleInterop": true,
 		"allowSyntheticDefaultImports": true, // allow importing JSON and other modules with default imports
-		"resolveJsonModule": true,
-		"isolatedModules": true, // ensures every file can be transpiled alone (important for Vite/SvelteKit)
-
-		/* --- JS Interop --- */
-		"allowJs": true,
 		"checkJs": false, // only src/**/*.js is the auto-generated paraglide output; don't type-check generated code
-		"noEmit": true, // don’t emit compiled JS — handled by SvelteKit
-
-		/* --- Consistency & Case Sensitivity --- */
-		"forceConsistentCasingInFileNames": true,
-		"skipLibCheck": true, // skip type checking of declaration files in node_modules
 
 		/* --- Diagnostics & Safety --- */
 		"noUnusedLocals": true,
@@ -43,5 +29,6 @@
 		"build",
 		"dist",
 		"src/lib/paraglide/**" // Paraglide files are auto-generated with incompatible type definitions
-	]
+	],
+	"include": ["src", "vite.config.ts", "playwright.config.ts", "tests"]
 }

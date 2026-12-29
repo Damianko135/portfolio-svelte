@@ -1,5 +1,3 @@
-import type { R2Bucket } from '@cloudflare/workers-types';
-
 export async function getScreenshotObject(bucket: R2Bucket, key: string) {
 	const obj = await bucket.get(key);
 	return obj || null;

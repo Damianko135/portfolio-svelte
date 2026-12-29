@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
-	import { Icon } from '$lib';
-	import * as m from '$lib/paraglide/messages.js';
+	import { Icon } from '#lib';
+	import * as m from '#lib/paraglide/messages.js';
 	import { fade, fly } from 'svelte/transition';
 	import type { ActionData } from './$types';
 
@@ -152,9 +152,9 @@
 						class="from-primary-500/12 to-secondary-500/12 border-primary-500/20 inline-flex items-center rounded-full border bg-linear-to-r px-6 py-3 backdrop-blur-sm"
 					>
 						<Icon icon="mdi:send" class="text-primary-600 mr-2" />
-						<span class="type-kicker text-surface-700 dark:text-surface-300"
-							>{m.contact_heading()}</span
-						>
+						<span class="type-kicker text-surface-700 dark:text-surface-300">
+							{m.contact_heading()}
+						</span>
 					</div>
 
 					<h1 class="type-display">
@@ -370,8 +370,7 @@
 													? `${messageHintId} ${contactFormErrorId}`
 													: messageHintId}
 												class="dark:bg-surface-900/50 border-surface-300 dark:border-surface-600 focus:ring-primary-500 mb-4 w-full resize-none rounded-xl border bg-white/50 px-4 py-3 focus:border-transparent focus:ring-2 disabled:opacity-50"
-												placeholder={m.contact_form_message_placeholder()}
-											></textarea>
+												placeholder={m.contact_form_message_placeholder()}></textarea>
 											<p
 												id={messageHintId}
 												class="text-surface-500 dark:text-surface-400 -mt-2 text-xs"

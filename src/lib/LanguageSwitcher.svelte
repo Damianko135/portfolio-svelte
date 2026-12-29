@@ -1,7 +1,7 @@
 <script lang="ts">
-	import { locales, getLocale, setLocale } from '$lib/paraglide/runtime.js';
-	import { Icon } from '$lib';
-	import * as m from '$lib/paraglide/messages.js';
+	import { locales, getLocale, setLocale } from '#lib/paraglide/runtime.js';
+	import { Icon } from '#lib';
+	import * as m from '#lib/paraglide/messages.js';
 
 	type Locale = (typeof locales)[number];
 
