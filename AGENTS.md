@@ -23,6 +23,10 @@ BASE_URL=https://<preview-host> pnpm exec playwright test tests/ui.spec.ts      
 - Right after `pnpm build`, the first request to `pnpm dev` can fail with a 500 while Paraglide regenerates its files. Reload once.
 - The pre-commit hook runs lint-staged and `pnpm check`. There is no other CI than the Cloudflare build.
 
+## Packages
+
+`pnpm-workspace.yaml` only allows versions that have been out for seven days, including packages of packages. pnpm refuses to install a lockfile that breaks this, so the Cloudflare build stops too. If `pnpm audit` reports something whose fix is newer than that, add the exact `name@version` to `minimumReleaseAgeExclude` with the advisory number, and remove it once the week has passed. Do not lower the limit or exclude a package without a version.
+
 ## Deployment
 
 Cloudflare Workers Builds builds every push. `main` goes live on dkorver.nl; other branches get `https://<branch>-portfolio-svelte.damiankorver.workers.dev`, with slashes in the branch name turned into dashes. A preview keeps serving the old version until its build is done, so check for something new on the page before testing it.

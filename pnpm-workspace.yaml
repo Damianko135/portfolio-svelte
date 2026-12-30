@@ -1,4 +1,18 @@
+engineStrict: true
+
 allowBuilds:
   esbuild: true
   sharp: true
   workerd: true
+
+# Only install versions that have been out for a week (in minutes), so broken or
+# malicious releases are usually pulled before they get here. A security fix that
+# can't wait goes in the list below as name@version.
+minimumReleaseAge: 10080
+minimumReleaseAgeExclude:
+  # Already in use when this rule was added; can go after 4 January 2027
+  - '@fontsource-variable/commit-mono@6.0.1'
+  - '@fontsource-variable/schibsted-grotesk@6.0.1'
+  # Security fix GHSA-p9q2-3w37-w9wr; can go after 1 January 2027
+  - 'minimatch@11.0.25'
+  - '@isaacs/nonrecursive-glob-match@1.1.13'
