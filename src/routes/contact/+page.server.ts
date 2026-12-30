@@ -1,7 +1,9 @@
 import { RESEND_API_KEY } from '$app/env/private';
 import { fail } from '@sveltejs/kit';
+import * as m from '#lib/paraglide/messages.js';
 import type { Actions } from './$types';
 
+const CONTACT_EMAIL = 'damiankorver@gmail.com';
 const RESEND_TIMEOUT_MS = 10_000;
 
 function asSafeTrimmedString(value: { toString(): string } | null): string {
@@ -27,7 +29,8 @@ export const actions = {
 		// Validation
 		if (name.length === 0 || email.length === 0 || message.length === 0) {
 			return fail(400, {
-				error: 'Please fill in your name, email, and message before sending.',
+				field: name.length === 0 ? 'name' : email.length === 0 ? 'email' : 'message',
+				error: m.contact_error_required(),
 				name,
 				email,
 				message
@@ -38,7 +41,8 @@ export const actions = {
 		const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 		if (!emailRegex.test(email)) {
 			return fail(400, {
-				error: 'Enter a valid email address, for example: name@example.com.',
+				error: m.contact_error_email(),
+				field: 'email',
 				name,
 				email,
 				message
@@ -48,7 +52,8 @@ export const actions = {
 		// Length validation
 		if (name.length > 100) {
 			return fail(400, {
-				error: 'Your name is too long. Please keep it under 100 characters.',
+				error: m.contact_error_name_long(),
+				field: 'name',
 				name,
 				email,
 				message
@@ -57,7 +62,8 @@ export const actions = {
 
 		if (message.length > 5000) {
 			return fail(400, {
-				error: 'Your message is too long. Please keep it under 5000 characters.',
+				error: m.contact_error_message_long(),
+				field: 'message',
 				name,
 				email,
 				message
@@ -66,7 +72,8 @@ export const actions = {
 
 		if (message.length < 10) {
 			return fail(400, {
-				error: 'Your message is too short. Please add at least 10 characters.',
+				error: m.contact_error_message_short(),
+				field: 'message',
 				name,
 				email,
 				message
@@ -80,8 +87,7 @@ export const actions = {
 			if (!resendApiKey) {
 				console.error('RESEND_API_KEY not configured');
 				return fail(500, {
-					error:
-						'The contact form is temporarily unavailable. Please email me directly at damiankorver@gmail.com.',
+					error: m.contact_error_unavailable({ email: CONTACT_EMAIL }),
 					name,
 					email,
 					message
@@ -105,7 +111,7 @@ export const actions = {
 				signal: controller.signal,
 				body: JSON.stringify({
 					from: 'Portfolio Contact Form <onboarding@resend.dev>', // You'll update this with your domain
-					to: 'damiankorver@gmail.com', // Your email
+					to: CONTACT_EMAIL,
 					reply_to: email, // Visitor's email
 					subject: `Portfolio Contact: ${name}`,
 					html: `
@@ -135,8 +141,7 @@ ${message}
 
 				if (response.status === 429) {
 					return fail(429, {
-						error:
-							'Too many messages were sent in a short time. Please wait a minute and try again.',
+						error: m.contact_error_rate_limit(),
 						name,
 						email,
 						message
@@ -145,8 +150,7 @@ ${message}
 
 				if (response.status === 400) {
 					return fail(400, {
-						error:
-							'Your message could not be sent because some details were invalid. Please review the form and try again.',
+						error: m.contact_error_rejected(),
 						name,
 						email,
 						message
@@ -154,8 +158,7 @@ ${message}
 				}
 
 				return fail(500, {
-					error:
-						'We could not send your message right now. Please try again, or email me directly at damiankorver@gmail.com.',
+					error: m.contact_error_send({ email: CONTACT_EMAIL }),
 					name,
 					email,
 					message
@@ -165,14 +168,12 @@ ${message}
 			await response.json(); // Email sent successfully
 
 			return {
-				success: true,
-				message: "Thanks for reaching out! I'll get back to you soon."
+				success: true
 			};
 		} catch (error) {
 			if ((error as Error).name === 'AbortError') {
 				return fail(504, {
-					error:
-						'Sending took too long and timed out. Please try again in a moment, or email me directly.',
+					error: m.contact_error_timeout(),
 					name,
 					email,
 					message
@@ -181,8 +182,7 @@ ${message}
 
 			console.error('Error sending email:', error);
 			return fail(500, {
-				error:
-					'An unexpected error occurred while sending your message. Please try again, or email me directly at damiankorver@gmail.com.',
+				error: m.contact_error_send({ email: CONTACT_EMAIL }),
 				name,
 				email,
 				message

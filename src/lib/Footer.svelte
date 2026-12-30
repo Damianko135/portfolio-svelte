@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { Icon } from '#lib';
 	import * as m from '#lib/paraglide/messages.js';
+	import { localizeHref } from '#lib/paraglide/runtime.js';
 </script>
 
 <footer
@@ -28,29 +29,45 @@
 						</p>
 					</div>
 				</div>
-				<p class="text-surface-400 max-w-md">
+				<p class="text-surface-300 max-w-md">
 					{m.footer_description()}
 				</p>
 			</div>
 
 			<!-- Quick Links -->
 			<div class="space-y-4">
-				<h4 class="text-primary-400 text-lg font-semibold">{m.footer_quick_links()}</h4>
-				<nav>
+				<h4 class="text-primary-300 text-lg font-semibold">{m.footer_quick_links()}</h4>
+				<nav aria-label={m.ui_nav_footer()}>
 					<ul class="space-y-2">
 						<li>
-							<a href="/" class="text-surface-300 hover:text-primary-400">{m.nav_home()}</a>
+							<a
+								href={localizeHref('/')}
+								class="text-surface-300 hover:text-primary-400 inline-block py-1"
+							>
+								{m.nav_home()}
+							</a>
 						</li>
 						<li>
-							<a href="/about" class="text-surface-300 hover:text-primary-400">{m.nav_about()}</a>
+							<a
+								href={localizeHref('/about')}
+								class="text-surface-300 hover:text-primary-400 inline-block py-1"
+							>
+								{m.nav_about()}
+							</a>
 						</li>
 						<li>
-							<a href="/projects" class="text-surface-300 hover:text-primary-400">
+							<a
+								href={localizeHref('/projects')}
+								class="text-surface-300 hover:text-primary-400 inline-block py-1"
+							>
 								{m.nav_projects()}
 							</a>
 						</li>
 						<li>
-							<a href="/contact" class="text-surface-300 hover:text-primary-400">
+							<a
+								href={localizeHref('/contact')}
+								class="text-surface-300 hover:text-primary-400 inline-block py-1"
+							>
 								{m.nav_contact()}
 							</a>
 						</li>
@@ -60,12 +77,12 @@
 
 			<!-- Connect Section -->
 			<div class="space-y-4">
-				<h4 class="text-primary-400 text-lg font-semibold">{m.footer_connect()}</h4>
+				<h4 class="text-primary-300 text-lg font-semibold">{m.footer_connect()}</h4>
 				<div class="flex space-x-3">
 					<a
 						href="https://www.linkedin.com/in/dkorver/"
 						class="group bg-surface-700 hover:bg-primary-600 flex h-10 w-10 items-center justify-center rounded-lg hover:scale-110 hover:shadow-lg"
-						aria-label="Damian Korver on LinkedIn"
+						aria-label={m.ui_linkedin()}
 						target="_blank"
 						rel="noopener noreferrer"
 					>
@@ -74,7 +91,7 @@
 					<a
 						href="https://github.com/damianko135"
 						class="group bg-surface-700 hover:bg-surface-900 flex h-10 w-10 items-center justify-center rounded-lg hover:scale-110 hover:shadow-lg"
-						aria-label="Damian Korver on GitHub"
+						aria-label={m.ui_github()}
 						target="_blank"
 						rel="noopener noreferrer"
 					>
@@ -88,11 +105,11 @@
 		<div
 			class="border-surface-700 mt-12 flex flex-col items-center justify-between space-y-4 border-t pt-8 md:flex-row md:space-y-0"
 		>
-			<p class="text-surface-400 text-sm">
+			<p class="text-surface-300 text-sm">
 				&copy; 2024 - {new Date().getFullYear()}
 				{m.footer_copyright()}
 			</p>
-			<div class="text-surface-400 flex items-center space-x-4 text-sm">
+			<div class="text-surface-300 flex items-center space-x-4 text-sm">
 				<span>{m.footer_built_with()}</span>
 				<div class="flex items-center space-x-2">
 					<Icon icon="simple-icons:svelte" class="text-secondary-500 h-4 w-4" />

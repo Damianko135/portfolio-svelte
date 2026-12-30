@@ -6,6 +6,7 @@ import {
 } from '@sveltejs/kit/hooks';
 
 import { paraglideMiddleware } from '#lib/paraglide/server.js';
+import { baseLocale, extractLocaleFromUrl } from '#lib/paraglide/runtime.js';
 import { dev } from '$app/env';
 import * as m from '#lib/paraglide/messages.js';
 
@@ -69,9 +70,7 @@ export const handleError: HandleServerError = async ({ kind, error, event }) => 
 	// Generate a simple error ID using timestamp and random
 	const errorId = `${Date.now()}-${Math.random().toString(36).substring(2, 9)}`;
 
-	// Get locale from cookie or default to 'nl'
-	const localeCookie = event.cookies.get('PARAGLIDE_LOCALE');
-	const locale = (localeCookie || 'nl') as 'en' | 'nl';
+	const locale = extractLocaleFromUrl(event.url) ?? baseLocale;
 
 	// Log detailed error information
 	console.error('Server error:', {

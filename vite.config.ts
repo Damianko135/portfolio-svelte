@@ -19,7 +19,7 @@ export default defineConfig({
 		paraglideVitePlugin({
 			project: './project.inlang',
 			outdir: './src/lib/paraglide',
-			strategy: ['baseLocale', 'cookie', 'url', 'preferredLanguage']
+			strategy: ['url', 'baseLocale']
 		})
 	]
 });

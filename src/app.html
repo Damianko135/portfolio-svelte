@@ -9,6 +9,13 @@
 		<meta charset="utf-8" />
 		<link rel="icon" href="%sveltekit.assets%/favicon.svg" />
 		<meta name="viewport" content="width=device-width" />
+		<script>
+			(() => {
+				const saved = localStorage.getItem('mode');
+				const dark = saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+				document.documentElement.setAttribute('data-mode', dark ? 'dark' : 'light');
+			})();
+		</script>
 		%sveltekit.head%
 	</head>
 	<body

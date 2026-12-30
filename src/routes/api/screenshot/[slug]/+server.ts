@@ -1,6 +1,7 @@
 import { getCachedOrGenerate } from '#lib/server/index.ts';
 import type { RequestHandler } from './$types';
 import projects from '#lib/data/projects.json';
+import * as m from '#lib/paraglide/messages.js';
 import { dev } from '$app/env';
 import { env } from 'cloudflare:workers';
 import type { Project } from '#lib/types/project.ts';
@@ -72,6 +73,9 @@ export const GET: RequestHandler = async ({ params, url }) => {
 		return new Response('Invalid project URL', { status: 400 });
 	}
 
+	const translate = m[matchingProject.name_key as keyof typeof m] as (() => string) | undefined;
+	const projectName = translate?.() ?? matchingProject.name_key;
+
 	// Get Cloudflare bindings
 	const bucket = env.SCREENSHOTS;
 	const browser = env.MYBROWSER;
@@ -85,7 +89,7 @@ export const GET: RequestHandler = async ({ params, url }) => {
 			console.warn(`[DEV] To test screenshots locally, run: pnpm run preview`);
 		}
 
-		return new Response(createPlaceholderSvg(matchingProject.name_key, dev, 'missing-bindings'), {
+		return new Response(createPlaceholderSvg(projectName, dev, 'missing-bindings'), {
 			headers: {
 				'Content-Type': 'image/svg+xml',
 				'Cache-Control': 'no-cache'
@@ -102,7 +106,7 @@ export const GET: RequestHandler = async ({ params, url }) => {
 	} catch (error) {
 		console.error(`Screenshot error for project ${matchingProject.name_key}:`, error);
 
-		return new Response(createPlaceholderSvg(matchingProject.name_key, false, 'error'), {
+		return new Response(createPlaceholderSvg(projectName, false, 'error'), {
 			headers: {
 				'Content-Type': 'image/svg+xml',
 				'Cache-Control': 'public, max-age=3600' // Cache placeholder for 1 hour

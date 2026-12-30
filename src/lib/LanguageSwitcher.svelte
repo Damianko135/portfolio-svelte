@@ -114,6 +114,11 @@
 		}
 	}
 
+	function handleFocusOut(event: FocusEvent) {
+		const next = event.relatedTarget as Node | null;
+		if (next && !(event.currentTarget as HTMLElement).contains(next)) closeDropdown(false);
+	}
+
 	function handleLocaleSelect(locale: Locale, index: number) {
 		activeIndex = index;
 		handleLocaleChange(locale);
@@ -133,7 +138,7 @@
 	});
 </script>
 
-<div class="language-dropdown relative">
+<div class="language-dropdown relative" onfocusout={handleFocusOut}>
 	<button
 		bind:this={triggerButton}
 		type="button"

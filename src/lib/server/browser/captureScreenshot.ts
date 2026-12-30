@@ -18,27 +18,22 @@ export async function captureScreenshot(
 				'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36'
 			);
 
-			// Set additional headers to look more like a real browser
-			await page.setExtraHTTPHeaders({
-				'Accept-Language': 'en-US,en;q=0.9',
-				Accept:
-					'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8',
-				'Accept-Encoding': 'gzip, deflate, br',
-				'Sec-Fetch-Dest': 'document',
-				'Sec-Fetch-Mode': 'navigate',
-				'Sec-Fetch-Site': 'none',
-				'Sec-Fetch-User': '?1',
-				'Upgrade-Insecure-Requests': '1'
-			});
+			// Only headers that are valid for every request: these are also sent for CSS, JS and images
+			await page.setExtraHTTPHeaders({ 'Accept-Language': 'nl-NL,nl;q=0.9,en;q=0.8' });
 
 			// Set viewport size for consistent screenshots
 			await page.setViewport({ width: 1280, height: 720 });
 
 			// Navigate to the URL with timeout protection
-			await page.goto(url, {
+			const response = await page.goto(url, {
 				waitUntil: 'networkidle2',
 				timeout: 30000 // 30 second timeout
 			});
+
+			// Never store a picture of an error page
+			if (!response?.ok()) {
+				throw new Error(`${url} responded with status ${response?.status() ?? 'unknown'}`);
+			}
 
 			if (dev) console.warn(`✅ Page navigation completed for ${url}`);
 

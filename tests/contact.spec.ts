@@ -32,8 +32,9 @@ test('email reveal shows real email and prevents navigation', async ({ page }) =
 	await expect(emailButton).toBeVisible();
 
 	// Click to reveal the real email (client-side change occurs before the mailto)
-	await emailButton.click();
-
-	// The button should now contain the real email (contains @)
-	await expect(emailButton).toContainText('@');
+	// Retried because the server-rendered button only responds once the page is hydrated
+	await expect(async () => {
+		await emailButton.click();
+		await expect(emailButton).toContainText('@', { timeout: 500 });
+	}).toPass();
 });

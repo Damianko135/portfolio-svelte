@@ -3,6 +3,7 @@
   ========================= */
 @import 'tailwindcss';
 @import '@skeletonlabs/skeleton';
+@import '@skeletonlabs/skeleton-svelte'; /* Component styles, e.g. the theme switch */
 @import '@skeletonlabs/skeleton/themes/cerberus'; /* Cerberus theme for dark mode */
 @source '../node_modules/@skeletonlabs/skeleton-svelte/dist';
 @custom-variant dark (&:where([data-mode="dark"], [data-mode="dark"] *));
@@ -48,6 +49,11 @@
 		letter-spacing: -0.015em;
 		line-height: 1.12;
 		text-wrap: balance;
+	}
+
+	/* Room for descenders: bg-clip-text cuts off everything outside the line box */
+	.type-display .bg-clip-text {
+		padding-bottom: 0.15em;
 	}
 
 	.type-section-title {
