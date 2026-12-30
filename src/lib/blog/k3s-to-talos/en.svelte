@@ -72,6 +72,10 @@
 	The server restarts with a fresh system and you can move on to the next one. So I wanted that for
 	the Git platform too.
 </p>
+<p>
+	That second network was a lot easier here too: it is now simply part of the server’s config,
+	without Ansible having to come along afterwards.
+</p>
 <figure class="wide">
 	<NetworkDiagram parts={['talos-infra']} />
 	<figcaption class="text-muted-foreground mt-4 max-w-[65ch] text-sm">On Talos.</figcaption>
