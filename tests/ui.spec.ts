@@ -42,14 +42,41 @@ for (const [path, lang, other] of [
 	test(`blog post in ${lang} has the drawing and switches language in place`, async ({ page }) => {
 		await page.goto(`${BASE}${path}`);
 		await expect(page.locator('html')).toHaveAttribute('lang', lang);
-		await expect(page.locator('figure svg:visible')).toHaveCount(1);
+		await expect(page.locator('figure .d2 > svg:visible')).toHaveCount(4);
 		await page.getByRole('link', { name: other, exact: true }).click();
 		await expect(page.locator('html')).toHaveAttribute('lang', lang === 'nl' ? 'en' : 'nl');
 		await expect(page).toHaveURL(/\/blog\/k3s-to-talos$/);
 	});
 }
 
-for (const path of ['/', '/en', '/blog', '/blog/k3s-to-talos', '/projects', '/about', '/contact']) {
+test('the moving lines in the drawings can be paused', async ({ page }) => {
+	// The button only works once the page has hydrated
+	await page.goto(`${BASE}/blog/k3s-to-talos`, { waitUntil: 'networkidle' });
+	const line = page.locator('.d2 .animated-connection:visible').first();
+	await expect(line).toHaveCSS('animation-play-state', 'running');
+	await page.getByRole('button', { name: 'Pauzeer animatie' }).first().click();
+	await expect(line).toHaveCSS('animation-play-state', 'paused');
+});
+
+const postPaths = [
+	'/blog/certificates-a-day-too-late',
+	'/blog/pull-configuration',
+	'/blog/prompt-rules',
+	'/blog/software-factory',
+	'/blog/git-push-to-live',
+	'/blog/deleting-nothing-by-accident'
+];
+
+for (const path of [
+	'/',
+	'/en',
+	'/blog',
+	'/blog/k3s-to-talos',
+	...postPaths,
+	'/projects',
+	'/about',
+	'/contact'
+]) {
 	test(`${path} does not scroll sideways on a phone`, async ({ page }) => {
 		await page.setViewportSize({ width: 360, height: 740 });
 		await page.goto(`${BASE}${path}`);

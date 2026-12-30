@@ -35,9 +35,9 @@
 	with Ansible. Argo CD then pulled everything that had to run on them from Git.
 </p>
 <figure class="wide">
-	<NetworkDiagram />
+	<NetworkDiagram parts={['k3s-start']} />
 	<figcaption class="text-muted-foreground mt-4 max-w-[65ch] text-sm">
-		The platform on K3s. Names and addresses are examples.
+		First: everything in one VLAN. Names and addresses are examples.
 	</figcaption>
 </figure>
 <h2>And then there was another network</h2>
@@ -52,6 +52,12 @@
 	you're done. With eight servers that hold other people's code, you do get a bit tired of that at
 	some point.
 </p>
+<figure class="wide">
+	<NetworkDiagram parts={['k3s-infra']} />
+	<figcaption class="text-muted-foreground mt-4 max-w-[65ch] text-sm">
+		With the public network added.
+	</figcaption>
+</figure>
 <h2>A Linux you can't log in to</h2>
 <p>
 	At my internship I had already built a cluster with Talos. That's just Linux too, so you're not
@@ -66,12 +72,22 @@
 	The server restarts with a fresh system and you can move on to the next one. So I wanted that for
 	the Git platform too.
 </p>
+<figure class="wide">
+	<NetworkDiagram parts={['talos-infra']} />
+	<figcaption class="text-muted-foreground mt-4 max-w-[65ch] text-sm">On Talos.</figcaption>
+</figure>
 <h2>Moving</h2>
 <p>
 	I first put the new cluster next to the old one, on a temporary address. That way I could test
 	while anyone still around could just keep working. Once it was running, a script moved the data
 	and I switched over the real address. The platform was only gone for a very short time.
 </p>
+<figure class="wide">
+	<NetworkDiagram parts={['talos-apps']} />
+	<figcaption class="text-muted-foreground mt-4 max-w-[65ch] text-sm">
+		What runs on it now.
+	</figcaption>
+</figure>
 <p>
 	Of course not everything went by itself. The CI runners had forgotten who they were and had to be
 	registered again. And one server of Garage, which stores the files, didn't come back after a

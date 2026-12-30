@@ -50,8 +50,8 @@ Deploying by hand is `pnpm run deploy`. Plain `pnpm deploy` is a different comma
 
 - `src/lib/work.ts` holds the projects shown on the home page and `/projects`.
 - The timeline on `/about` is a git log drawn by `src/lib/GitTree.svelte` from the `branches` and `commits` in the page. Commits are listed newest first. The order of `branches` is the order of the lines, and `merges` ends a branch.
-- A blog post has a Dutch and an English component in `src/lib/blog/<slug>/`, a route in `src/routes/blog/<slug>/` that picks one, `post_*` messages, and an entry in the hand-written list in `src/routes/blog/+page.svelte`. The `.post` styles in `src/app.css` format the text.
-- The network drawings in `src/lib/diagrams` are output of `node scripts/diagram.mjs`. Change the script and run it again, not the SVG files.
+- A blog post has a Dutch and an English component in `src/lib/blog/<slug>/`, a route in `src/routes/blog/<slug>/` that hands both to `src/lib/BlogPost.svelte`, `post_*` messages, and an entry in `src/lib/posts.ts`. The `.post` styles in `src/app.css` format the text. Posts start with the problem and use `h2` sections for choices and why. No fixed closing section with lessons learned.
+- The drawings in `src/lib/diagrams` are D2 output of `node scripts/flows.mjs`, shown with `src/lib/Drawing.svelte`. Change the script and run it again, not the SVG files. The platform drawings are in `scripts/platform.mjs`; `src/lib/NetworkDiagram.svelte` shows them (Talos on the home page; in the post they follow the story: one VLAN, the public network, Talos, the applications). Draw what is there, not explanations of it. Moving lines need the pause button in `Drawing.svelte` and stop with reduced motion. `src/lib/FactoryGraph.svelte` is drawn live with d3-force.
 
 **Styling.** Colours are CSS variables in `src/app.css`, with dark mode on `[data-mode='dark']`. An inline script in `src/app.html` sets the mode before the first paint and `src/lib/theme.svelte.ts` changes it. The full-height hero in `src/routes/+page.svelte` subtracts the header height, so a change in header height means changing that `calc()` too.
 

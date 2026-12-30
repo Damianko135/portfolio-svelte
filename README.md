@@ -33,14 +33,14 @@ pnpm test         # Playwright tests
 
 ## Changing the content
 
-| What            | Where                                                       |
-| --------------- | ----------------------------------------------------------- |
-| Texts           | `messages/nl.json` and `messages/en.json`                   |
-| Projects        | `src/lib/work.ts`                                           |
-| Timeline        | `branches` and `commits` in `src/routes/about/+page.svelte` |
-| Blog posts      | `src/lib/blog/` and `src/routes/blog/`                      |
-| Network drawing | `scripts/diagram.mjs`, then `node scripts/diagram.mjs`      |
-| Colours         | `src/app.css`                                               |
+| What       | Where                                                       |
+| ---------- | ----------------------------------------------------------- |
+| Texts      | `messages/nl.json` and `messages/en.json`                   |
+| Projects   | `src/lib/work.ts`                                           |
+| Timeline   | `branches` and `commits` in `src/routes/about/+page.svelte` |
+| Blog posts | `src/lib/blog/` and `src/routes/blog/`                      |
+| Drawings   | `scripts/flows.mjs`, then `node scripts/flows.mjs`          |
+| Colours    | `src/app.css`                                               |
 
 ## Deployment
 
