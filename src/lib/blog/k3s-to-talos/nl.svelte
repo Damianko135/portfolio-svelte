@@ -1,117 +1,105 @@
 <script lang="ts">
 	import NetworkDiagram from '#lib/NetworkDiagram.svelte';
-	import Comparison from './Comparison.svelte';
 </script>
 
 <p>
-	Het begon met een vraag van het backend-gilde: kunnen we een eigen Git-platform krijgen? Een plek
-	voor code, met runners die automatisch bouwen en testen. Uiteindelijk is het uitgerold voor de
-	hele opleiding. Hoeveel mensen het zouden gebruiken, en waarvoor? Geen idee.
+	Op 28 december, midden in de kerstvakantie, heb ik het Git-platform van een hele opleiding naar
+	een compleet nieuw cluster verhuisd. Dat klinkt als een slecht idee, maar het was eigenlijk het
+	perfecte moment. Er was toch bijna niemand.
 </p>
-
-<h2>Had dit ook gewoon in Docker gekund?</h2>
+<p>Waarom ik dat wilde? Daarvoor moet ik even terug naar begin 2025.</p>
+<h2>Het begon met één server</h2>
 <p>
-	Ja, en dat was een stuk eenvoudiger geweest. Maar ik wist niet hoe druk het zou worden, en het
-	moest kunnen meegroeien. Dus werd het Kubernetes.
+	Het backend-gilde had toen een eigen Gitea neergezet. Gewoon één server, voor het gilde zelf.
+	Alleen wilden andere gildes ook wel meedoen, en daar was die server niet op gemaakt. Dus kwam de
+	vraag of er iets kon komen voor de hele opleiding.
 </p>
 <p>
-	Toen heb ik letterlijk gezocht naar de makkelijke Kubernetes, en kwam ik uit bij K3s. Dat klopte
-	ook wel: een paar scripts en het draaide. Als cluster heeft het me nooit echt in de weg gezeten.
+	Ik ben toen gaan vergelijken: GitLab, Forgejo, Gitea en nog een paar. Ook heb ik tien studenten
+	gevraagd wat zij het liefst wilden, en niemand zei Gitea. Het is toch Gitea geworden. Sorry
+	allemaal! Het is lekker licht, je workflows van GitHub werken er bijna altijd meteen, en er is een
+	officiële Helm chart voor Kubernetes.
 </p>
-
-<h2>Zo zat het in elkaar</h2>
+<h2>Kubernetes, maar dan de makkelijke</h2>
 <p>
-	OpenTofu maakte de virtuele machines aan op Proxmox, Ansible deed de installatie en Argo CD hield
-	daarna alles gelijk aan de repository. Wilde je iets veranderen, dan veranderde je de code.
+	Had het ook met Docker op één server gekund? Ja, en dat was een stuk makkelijker geweest. Maar we
+	hadden net gezien wat er gebeurt als die ene server te klein wordt.
+</p>
+<p>
+	Ik had alleen weinig zin om Kubernetes helemaal zelf in elkaar te zetten, dus ik heb letterlijk
+	gezocht naar de makkelijke Kubernetes. Dan kom je uit bij K3s. Dat installeer je zo:
+</p>
+<pre><code>curl -sfL https://get.k3s.io | sh -</code></pre>
+<p>
+	Dat is echt alles. Nou ja, voor één server dan. Bij mij werden het er acht, aangemaakt met
+	OpenTofu en ingericht met Ansible. Argo CD haalde daarna alles wat erop moest draaien uit Git.
 </p>
 <figure class="wide">
 	<NetworkDiagram />
 	<figcaption class="text-muted-foreground mt-4 max-w-[65ch] text-sm">
-		De groene lijn is een gewoon HTTPS-verzoek. Namen en adressen zijn voorbeelden, de opbouw is die
-		van de laatste K3s-versie.
+		Het platform op K3s. Namen en adressen zijn voorbeelden.
 	</figcaption>
 </figure>
+<h2>En toen kwam er een netwerk bij</h2>
 <p>
-	Elke node had twee netwerkkaarten: één op het interne netwerk en één op het openbare. Die tweede
-	kreeg bewust geen IP-adres. MetalLB kondigt daar alleen het adres van het platform aan, en
-	nftables laat alleen de drie poorten door die nodig zijn, plus een klein deel van ICMP.
+	Zolang alles in één VLAN stond, werkte het perfect. Maar het platform moest ook aan een openbaar
+	netwerk komen te hangen, en toen werd het lastiger. Elke server kreeg een tweede netwerkkaart, en
+	ik zat ineens nftables-regels te schrijven om het werkend te krijgen. Dat lukte, maar ik vond het
+	veel te instabiel.
 </p>
 <p>
-	Webverkeer komt eerst langs Anubis, dat scrapers tegenhoudt. Git over SSH kan niet door zo'n
-	controle, dus dat gaat rechtstreeks naar Gitea. Wil je het naadje van de kous weten? De hele
-	configuratie staat in
-	<a href="https://github.com/Damianko135/gitea-k3s">mijn archief van de K3s-versie</a>.
+	Ondertussen kwam ook nog de ene na de andere kernel-vuln voorbij. Op je eigen laptop draai je een
+	update en ben je klaar. Met acht servers waar andere mensen hun code op hebben staan, word je daar
+	op een gegeven moment best moe van.
 </p>
-
-<h2>Waarom ik het toch heb vervangen</h2>
+<h2>Een Linux waar je niet op kan inloggen</h2>
 <p>
-	K3s was het probleem niet. Wat eronder zat wel: acht gewone Linux-servers, die je allemaal op tijd
-	moet patchen. En in Linux worden geregeld kwetsbaarheden gevonden.
+	Op mijn stage had ik al een cluster gebouwd met Talos. Dat is ook gewoon Linux, dus van
+	kernel-vulns ben je niet ineens af. Maar verder zit er bijna niks in. Er is geen SSH en geen
+	shell, je regelt alles via een API. Een update is per server één commando:
 </p>
+<pre><code
+		>talosctl upgrade --nodes 192.0.2.10 \
+  --image ghcr.io/siderolabs/installer:&lt;versie&gt;</code
+	></pre>
 <p>
-	Talos Linux pakt dat anders aan. Je kunt er niet op inloggen, alles gaat via een API, en er staat
-	weinig op wat Kubernetes niet nodig heeft. Een update vervangt het systeem in één keer. Er kan nog
-	steeds iets lek zijn, maar er is veel minder om lek te zijn.
+	De server start opnieuw op met een vers systeem en je kan door naar de volgende. Dat wilde ik dus
+	ook voor het Git-platform.
 </p>
+<h2>Verhuizen</h2>
 <p>
-	In het lab van mijn stage had ik al een Talos-cluster opgezet. Ik wist dus waar ik aan begon
-	voordat er een platform met gebruikers op kwam.
-</p>
-
-<h2>Wat er nu anders is</h2>
-<Comparison
-	caption="OpenTofu, Argo CD, Traefik, MetalLB, Anubis en Garage zijn gebleven."
-	head={['Onderdeel', 'K3s', 'Talos']}
-	rows={[
-		['Beheer van de nodes', 'SSH, Ansible en scripts', 'Alleen via de Talos-API'],
-		['Nodes', '3 control planes, 5 workers', '3 control planes, 3 workers'],
-		['Gitea', '1 replica', "2 replica's op verschillende workers"],
-		['Git-repositories', 'Schijf van één node', 'CephFS, drie kopieën'],
-		['PostgreSQL', '2 instanties met pgpool', '3 instanties met CloudNativePG'],
-		['Valkey', 'Cluster van 6 pods', 'Sentinel achter HAProxy']
-	]}
-/>
-
-<h2>28 december: de overstap</h2>
-<p>
-	Ik deed het in de kerstvakantie. Dan werkt er bijna niemand, dus als het platform er langer uit
-	zou liggen, had niemand daar last van.
+	Het nieuwe cluster heb ik eerst naast het oude gezet, op een tijdelijk adres. Zo kon ik testen
+	terwijl iedereen die er nog was gewoon door kon werken. Toen het draaide, heeft een script de data
+	overgezet en heb ik het echte adres omgehangen. Het platform is maar heel even weg geweest.
 </p>
 <p>
-	Dat bleek nauwelijks nodig. Het nieuwe cluster stond eerst naast het oude, op een tijdelijk adres.
-	Toen dat werkte, kopieerde een script de gegevens en verhuisde het openbare adres. Het platform
-	was maar kort onbereikbaar.
+	Natuurlijk ging niet alles vanzelf. De CI-runners waren vergeten wie ze waren en moesten opnieuw
+	worden aangemeld. En één server van Garage, waar de bestanden in staan, kwam na een herstart niet
+	meer terug. De andere servers zochten hem nog op zijn oude adres. Dat heb ik eerst lokaal
+	nagebouwd, want op de echte opslag ga ik liever niet experimenteren.
 </p>
 <p>
-	Twee dingen gingen niet vanzelf. De runners moesten zich opnieuw aanmelden. En een herstarte
-	Garage-node kwam niet terug in het opslagcluster, omdat de andere nodes zijn oude adres hadden
-	onthouden. Dat heb ik eerst lokaal nagebootst en daarna opgelost.
+	De dag erna heb ik de back-ups teruggezet, om te kijken of ze het ook echt deden. De database, de
+	repo's en de bestanden kwamen er goed uit. Heb je zelf back-ups die je nog nooit hebt teruggezet?
+	Probeer het eens, voordat je ze nodig hebt.
+</p>
+<h2>Eén ding snap ik nog steeds niet</h2>
+<p>
+	In dezelfde tijd werd op de opleiding zo'n beetje alles vervangen, van de firewall tot de
+	switches. Ik wilde daar zo min mogelijk aan hoeven zitten, dus ik had er een eigen firewall-VM
+	tussen gezet. Dat werd al snel traag, en later was het ineens een stuk sneller.
 </p>
 <p>
-	Pas toen alles draaide, kwamen de verbeteringen: de repositories naar CephFS, een tweede
-	Gitea-replica en een Valkey die uitval opvangt.
-</p>
-
-<h2>Werken die back-ups eigenlijk?</h2>
-<p>
-	Een dag later heb ik ze teruggezet: de database, de Git-repositories (gecontroleerd met
-	<code>git fsck</code>) en de objectopslag. Daar leerde ik meteen iets van: een oudere
-	PostgreSQL-versie weigert de back-up van een nieuwere. Dat staat nu in de herstelinstructie.
+	Ik gok dat er met twee firewalls achter elkaar af en toe packets verdwenen, maar ik heb het nooit
+	nagekeken. Heb jij een beter idee? <a href="mailto:contact@dkorver.nl">Mail me</a>, ik ben wel
+	benieuwd.
 </p>
 <p>
-	Wat ik nog niet heb gedaan, is een complete Gitea starten bovenop die teruggezette gegevens. Ik
-	verwacht dat het werkt, maar bewezen is het niet. En het hele cluster draait op één fysieke
-	Proxmox-host. Valt die uit, dan helpen al die replica's niet.
-</p>
-
-<h2>Zou ik het nu anders doen?</h2>
-<p>
-	Niet veel. Rond het platform werd ondertussen alles vervangen, van de firewall tot de switches.
-	Daarom begon ik met een eigen firewall als virtuele machine, zodat ik zo min mogelijk aan die van
-	de opleiding hoefde te zitten.
-</p>
-<p>
-	Dat werd al snel een prestatieprobleem, want al het verkeer ging nu door twee firewalls achter
-	elkaar. Later werd het ineens merkbaar sneller. Ik vermoed dat er onderweg pakketten verloren
-	gingen, maar ik heb het nooit gemeten. Dat zou ik de volgende keer dus wel doen.
+	De oude K3s-versie staat trouwens nog <a
+		href="https://github.com/Damianko135/gitea-k3s"
+		target="_blank"
+		rel="noopener"
+	>
+		op mijn GitHub
+	</a>, als je wilt zien hoe het in elkaar zat.
 </p>

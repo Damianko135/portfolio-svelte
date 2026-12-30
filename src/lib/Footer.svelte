@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { newTab } from '#lib/utils.js';
 	import * as m from '#lib/paraglide/messages.js';
 
 	const links = [
@@ -14,7 +15,11 @@
 		<ul class="flex flex-wrap gap-x-6 gap-y-2">
 			{#each links as link (link.url)}
 				<li>
-					<a class="hover:text-foreground underline underline-offset-4" href={link.url}>
+					<a
+						class="hover:text-foreground underline underline-offset-4"
+						href={link.url}
+						{...newTab(link.url)}
+					>
 						{link.name}
 					</a>
 				</li>

@@ -22,7 +22,7 @@
 			aria-label={names[locale]}
 			aria-current={locale === getLocale() ? 'true' : undefined}
 			class={cn(
-				'px-2 py-2 uppercase underline-offset-4',
+				'flex min-h-11 min-w-11 items-center justify-center uppercase underline-offset-4 md:min-h-9 md:min-w-9',
 				locale === getLocale()
 					? 'text-foreground font-semibold'
 					: 'text-muted-foreground hover:text-foreground hover:underline'

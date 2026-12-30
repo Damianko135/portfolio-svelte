@@ -21,9 +21,6 @@
 		>
 			{m.post_talos_title()}
 		</h1>
-		<p class="text-muted-foreground mt-5 max-w-[58ch] text-xl text-pretty">
-			{m.post_talos_summary()}
-		</p>
 		<p class="text-muted-foreground mt-5">{m.post_talos_date()}</p>
 	</header>
 	<div class="post"><Post /></div>

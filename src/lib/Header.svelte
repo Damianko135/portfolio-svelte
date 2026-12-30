@@ -19,7 +19,7 @@
 
 <header class="border-border bg-background border-b">
 	<div
-		class="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-x-8 px-5 py-3 md:flex-nowrap"
+		class="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-x-2 px-5 py-3 md:flex-nowrap md:gap-x-8"
 	>
 		<a
 			href={localizeHref('/')}
@@ -51,7 +51,7 @@
 				{/each}
 			</ul>
 		</nav>
-		<div class="-mr-2 flex items-center gap-1">
+		<div class="-mr-3 flex items-center md:-mr-2 md:gap-1">
 			<LanguageSwitcher />
 			<ThemeToggle />
 		</div>

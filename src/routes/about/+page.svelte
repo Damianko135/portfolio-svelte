@@ -1,65 +1,95 @@
 <script lang="ts">
-	import BriefcaseIcon from '@lucide/svelte/icons/briefcase';
-	import GitBranchIcon from '@lucide/svelte/icons/git-branch';
-	import GraduationCapIcon from '@lucide/svelte/icons/graduation-cap';
-	import HammerIcon from '@lucide/svelte/icons/hammer';
-	import ServerIcon from '@lucide/svelte/icons/server';
-	import ShieldIcon from '@lucide/svelte/icons/shield';
-	import UsersIcon from '@lucide/svelte/icons/users';
 	import { Seo } from '#lib';
-	import Timeline from '#lib/Timeline.svelte';
+	import GitTree, { type Branch, type Commit } from '#lib/GitTree.svelte';
+	import { newTab } from '#lib/utils.js';
 	import * as m from '#lib/paraglide/messages.js';
 	import { localizeHref } from '#lib/paraglide/runtime.js';
 
 	const homelab = 'https://github.com/Damianko135/homelab';
 
-	const timeline = [
+	const study = m.about_branch_study();
+	const internship = m.about_branch_internship();
+
+	const commits: Commit[] = [
 		{
-			period: m.about_timeline_now(),
-			title: m.work_internship(),
-			text: m.about_timeline_internship_desc(),
-			icon: BriefcaseIcon
+			branch: 'main',
+			period: m.about_tree_planned(),
+			title: m.about_tree_merge(),
+			text: m.about_tree_merge_desc(),
+			planned: true,
+			merges: study
 		},
 		{
-			period: '2026',
-			title: m.work_platform(),
-			text: m.about_timeline_platform_desc(),
-			icon: GitBranchIcon,
+			branch: internship,
+			period: m.about_tree_now(),
+			title: m.work_internship(),
+			text: m.about_tree_internship_desc()
+		},
+		{
+			branch: study,
+			period: m.about_tree_december(),
+			title: m.about_tree_talos(),
+			merges: 'git-platform',
 			link: { href: localizeHref('/blog/k3s-to-talos'), label: m.home_platform_post() }
 		},
 		{
+			branch: 'hephaistos',
 			period: '2026',
-			title: 'Hephaistos',
-			text: m.about_timeline_hephaistos_desc(),
-			icon: HammerIcon,
+			title: m.about_tree_hephaistos(),
 			link: { href: 'https://github.com/hephaistos-rs', label: m.about_on_github() }
 		},
 		{
+			branch: 'git-platform',
+			period: '2026',
+			title: m.about_tree_platform()
+		},
+		{
+			branch: 'gopteran',
+			period: '2025',
+			title: m.about_tree_gopteran(),
+			link: { href: 'https://gopteran.dev', label: 'gopteran.dev' }
+		},
+		{
+			branch: 'kamur',
+			period: '2025',
+			title: m.about_tree_kamur(),
+			link: { href: 'https://kamur.nl', label: 'kamur.nl' }
+		},
+		{
+			branch: 'tandem-it',
 			period: '2024',
-			title: 'Tandem IT',
-			text: m.about_timeline_tandem_desc(),
-			icon: UsersIcon,
+			title: m.about_tree_tandem(),
 			link: { href: 'https://www.tandem-it.nl', label: 'tandem-it.nl' }
 		},
 		{
+			branch: 'homelab',
 			period: '2024',
-			title: m.about_timeline_homelab(),
-			text: m.about_timeline_homelab_desc(),
-			icon: ServerIcon,
+			title: m.about_tree_homelab(),
 			link: { href: homelab, label: m.about_on_github() }
 		},
 		{
+			branch: study,
 			period: '2023',
-			title: 'Cyber Security & Cloud',
-			text: m.about_timeline_study_desc(),
-			icon: GraduationCapIcon
+			title: m.about_tree_study()
 		},
 		{
+			branch: 'main',
 			period: '2022',
-			title: m.about_timeline_start(),
-			text: m.about_timeline_start_desc(),
-			icon: ShieldIcon
+			title: m.about_tree_start()
 		}
+	];
+
+	// Oldest branches on the outside, so the lines do not cross
+	const branches: Branch[] = [
+		{ name: 'homelab', from: 'main', color: 'var(--branch-4)' },
+		{ name: 'kamur', from: 'main', color: 'var(--branch-6)' },
+		{ name: 'gopteran', from: 'main', color: 'var(--branch-7)' },
+		{ name: 'hephaistos', from: 'main', color: 'var(--branch-5)' },
+		{ name: 'main', color: 'var(--primary)' },
+		{ name: study, from: 'main', color: 'var(--branch-1)' },
+		{ name: internship, from: study, color: 'var(--foreground)' },
+		{ name: 'git-platform', from: study, color: 'var(--branch-3)' },
+		{ name: 'tandem-it', from: study, color: 'var(--branch-2)' }
 	];
 </script>
 
@@ -74,7 +104,11 @@
 				<p>{m.about_story_p2()}</p>
 				<p>
 					{m.about_story_p3()}
-					<a class="text-primary font-medium underline underline-offset-4" href={homelab}>
+					<a
+						class="text-primary font-medium underline underline-offset-4"
+						href={homelab}
+						{...newTab(homelab)}
+					>
 						{m.about_homelab_link()}
 					</a>.
 				</p>
@@ -90,9 +124,9 @@
 	</div>
 
 	<section class="mt-24">
-		<h2 class="mb-10 text-3xl font-semibold tracking-tight md:text-center">
+		<h2 class="mb-10 text-3xl font-semibold tracking-tight">
 			{m.about_my_journey()}
 		</h2>
-		<Timeline items={timeline} />
+		<GitTree {branches} {commits} />
 	</section>
 </div>

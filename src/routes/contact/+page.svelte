@@ -5,6 +5,7 @@
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { Input } from '#lib/components/ui/input/index.js';
 	import { Textarea } from '#lib/components/ui/textarea/index.js';
+	import { newTab } from '#lib/utils.js';
 	import * as m from '#lib/paraglide/messages.js';
 	import type { ActionData } from './$types';
 
@@ -20,17 +21,30 @@
 	let showSuccessMessage = $state(false);
 	const contactFormStatusId = 'contact-form-status';
 	const contactFormErrorId = 'contact-form-error';
-	const nameHintId = 'contact-name-hint';
-	const messageHintId = 'contact-message-hint';
 
-	let errorMessage = $derived(networkError ? m.contact_error_network() : form?.error);
-	let invalidField = $derived(form && 'field' in form ? form.field : undefined);
+	// Set once the visitor has corrected the field the server complained about
+	let corrected = $state(false);
+
+	let serverField = $derived(
+		form && 'field' in form && typeof form.field === 'string' ? form.field : undefined
+	);
+	let invalidField = $derived(networkError || corrected ? undefined : serverField);
+	// Errors about one field show up next to it, all others above the form
+	let errorMessage = $derived(
+		networkError ? m.contact_error_network() : serverField ? undefined : form?.error
+	);
+
+	function clearCorrected(event: Event) {
+		const input = event.target as HTMLInputElement | HTMLTextAreaElement;
+		if (input.name === invalidField && input.checkValidity()) corrected = true;
+	}
 
 	// Bring the error into view and announce it: the form is taller than most screens
 	async function showError() {
 		await tick();
-		errorBox?.focus();
-		errorBox?.scrollIntoView({ block: 'center' });
+		const target = invalidField ? document.getElementById(invalidField) : errorBox;
+		target?.focus();
+		target?.scrollIntoView({ block: 'center' });
 	}
 
 	let statusMessage = $derived.by(() => {
@@ -59,6 +73,12 @@
 	];
 </script>
 
+{#snippet fieldError(field: string)}
+	{#if invalidField === field}
+		<p id="{field}-error" class="text-destructive text-sm font-medium">{form?.error}</p>
+	{/if}
+{/snippet}
+
 <Seo title={m.contact_title()} description={m.contact_meta_description()} />
 
 <div class="mx-auto max-w-5xl px-5 pt-14 pb-24 md:pt-20">
@@ -82,14 +102,16 @@
 					use:enhance={() => {
 						isSubmitting = true;
 						networkError = false;
+						corrected = false;
 						return async ({ result, update }) => {
 							// Keep the page and the typed message when the request itself fails
 							if (result.type === 'error') networkError = true;
 							else await update();
 							isSubmitting = false;
-							if (errorMessage) await showError();
+							if (errorMessage || invalidField) await showError();
 						};
 					}}
+					oninput={clearCorrected}
 					class="mt-5 flex flex-col gap-6"
 				>
 					{#if errorMessage}
@@ -118,11 +140,9 @@
 							required
 							disabled={isSubmitting}
 							aria-invalid={invalidField === 'name' || undefined}
-							aria-describedby={errorMessage ? `${nameHintId} ${contactFormErrorId}` : nameHintId}
+							aria-describedby={invalidField === 'name' ? 'name-error' : undefined}
 						/>
-						<p id={nameHintId} class="text-muted-foreground text-sm">
-							{m.contact_form_name_hint()}
-						</p>
+						{@render fieldError('name')}
 					</div>
 
 					<div class="flex flex-col gap-2">
@@ -140,8 +160,9 @@
 							required
 							disabled={isSubmitting}
 							aria-invalid={invalidField === 'email' || undefined}
-							aria-describedby={errorMessage ? contactFormErrorId : undefined}
+							aria-describedby={invalidField === 'email' ? 'email-error' : undefined}
 						/>
+						{@render fieldError('email')}
 					</div>
 
 					<div class="flex flex-col gap-2">
@@ -156,13 +177,9 @@
 							required
 							disabled={isSubmitting}
 							aria-invalid={invalidField === 'message' || undefined}
-							aria-describedby={errorMessage
-								? `${messageHintId} ${contactFormErrorId}`
-								: messageHintId}
+							aria-describedby={invalidField === 'message' ? 'message-error' : undefined}
 						/>
-						<p id={messageHintId} class="text-muted-foreground text-sm">
-							{m.contact_form_message_hint()}
-						</p>
+						{@render fieldError('message')}
 					</div>
 
 					<Button type="submit" size="lg" class="self-start px-5" disabled={isSubmitting}>
@@ -177,7 +194,11 @@
 			<ul class="mt-5 flex flex-col gap-3">
 				{#each contactLinks as link (link.href)}
 					<li>
-						<a class="text-primary font-medium underline underline-offset-4" href={link.href}>
+						<a
+							class="text-primary font-medium underline underline-offset-4"
+							href={link.href}
+							{...newTab(link.href)}
+						>
 							{link.name}
 						</a>
 					</li>

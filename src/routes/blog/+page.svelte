@@ -8,7 +8,6 @@
 
 <div class="mx-auto max-w-5xl px-5 pt-14 pb-24 md:pt-20">
 	<h1 class="text-4xl font-semibold tracking-[-0.03em] md:text-5xl">{m.blog_heading()}</h1>
-	<p class="text-muted-foreground mt-4 max-w-[58ch] text-lg">{m.blog_intro()}</p>
 	<ul class="border-border mt-12 border-y">
 		<li class="grid gap-x-12 gap-y-2 py-7 md:grid-cols-[14rem_1fr]">
 			<p class="text-muted-foreground">{m.post_talos_date()}</p>

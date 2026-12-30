@@ -26,9 +26,16 @@
 	--accent-foreground: var(--foreground);
 	--destructive: oklch(0.52 0.19 27);
 	--border: oklch(0.86 0.01 190);
-	--input: oklch(0.7 0.015 190);
+	--input: oklch(0.62 0.015 190);
 	--ring: var(--primary);
 	--diagram-line: oklch(0.62 0.015 200);
+	--branch-1: oklch(0.55 0.15 260);
+	--branch-2: oklch(0.6 0.16 45);
+	--branch-3: oklch(0.55 0.17 320);
+	--branch-4: oklch(0.6 0.12 90);
+	--branch-5: oklch(0.55 0.17 15);
+	--branch-6: oklch(0.6 0.11 220);
+	--branch-7: oklch(0.55 0.13 140);
 }
 
 [data-mode='dark'] {
@@ -43,6 +50,13 @@
 	--border: oklch(0.38 0.018 205);
 	--input: oklch(0.52 0.02 205);
 	--diagram-line: oklch(0.6 0.018 205);
+	--branch-1: oklch(0.74 0.12 260);
+	--branch-2: oklch(0.77 0.13 55);
+	--branch-3: oklch(0.75 0.13 320);
+	--branch-4: oklch(0.82 0.12 95);
+	--branch-5: oklch(0.72 0.14 15);
+	--branch-6: oklch(0.78 0.1 220);
+	--branch-7: oklch(0.78 0.14 140);
 }
 
 @theme inline {
@@ -129,6 +143,14 @@
 .post h2 + .wide {
 	margin-top: 0.75rem;
 }
+.post pre {
+	overflow-x: auto;
+	border-radius: var(--radius-md);
+	background: var(--muted);
+	padding: 1rem 1.25rem;
+	font-family: var(--font-mono);
+	font-size: 0.9375rem;
+}
 .post p a {
 	color: var(--primary);
 	text-decoration: underline;
@@ -209,6 +231,9 @@
 		stroke-dasharray: 1;
 		animation: nd-travel 0.45s cubic-bezier(0.22, 1, 0.36, 1) calc(0.4s + var(--i) * 0.4s) backwards;
 	}
+	[data-waiting] .nd-acc {
+		animation-play-state: paused;
+	}
 	@keyframes nd-travel {
 		from {
 			stroke-dashoffset: 1;
@@ -216,7 +241,7 @@
 	}
 }
 
-/* Timeline items slide in while scrolling, where the browser supports it */
+/* Timeline items fade in while scrolling, where the browser supports it */
 @supports (animation-timeline: view()) {
 	@media (prefers-reduced-motion: no-preference) {
 		.timeline-item {
@@ -227,7 +252,6 @@
 		@keyframes timeline-in {
 			from {
 				opacity: 0;
-				transform: translateY(2rem);
 			}
 		}
 	}

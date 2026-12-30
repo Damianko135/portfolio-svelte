@@ -70,3 +70,42 @@ for (const path of ['//example.com/x', '/en//example.com/x']) {
 		expect(hosts).toEqual([new URL(BASE).host, new URL(BASE).host]);
 	});
 }
+
+for (const path of ['/', '/projects', '/about', '/contact', '/blog/k3s-to-talos']) {
+	test(`${path} opens only links to other sites in a new tab`, async ({ page }) => {
+		await page.goto(`${BASE}${path}`);
+		const wrong = await page.locator('a[href]').evaluateAll((links) =>
+			(links as HTMLAnchorElement[])
+				.filter((a) => {
+					const external = a.protocol.startsWith('http') && a.host !== location.host;
+					return external !== (a.target === '_blank');
+				})
+				.map((a) => a.href)
+		);
+		expect(wrong).toEqual([]);
+	});
+}
+
+test('an error shows next to its field and goes away once corrected', async ({ page }) => {
+	await page.goto(`${BASE}/contact`, { waitUntil: 'networkidle' });
+	await page.fill('#name', 'Playwright Tester');
+	// Accepted by the browser, rejected by the server, so nothing is sent
+	await page.fill('#email', 'test@example');
+	await page.fill('#message', 'Hello from Playwright tests.');
+	await page.click('form button[type="submit"]');
+	await expect(page.locator('#email-error')).toBeVisible();
+	await expect(page.locator('#email')).toBeFocused();
+	await page.fill('#email', 'test@example.com');
+	await expect(page.locator('#email-error')).toHaveCount(0);
+	await expect(page.locator('#message')).toHaveValue('Hello from Playwright tests.');
+});
+
+test('the first Tab offers a link past the menu', async ({ page }) => {
+	await page.goto(`${BASE}/`);
+	await page.keyboard.press('Tab');
+	const skip = page.locator('a[href="#main"]');
+	await expect(skip).toBeFocused();
+	await expect(skip).toBeInViewport();
+	await page.keyboard.press('Enter');
+	await expect(page.locator('main')).toBeFocused();
+});

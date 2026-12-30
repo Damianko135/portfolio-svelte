@@ -12,6 +12,7 @@
 <Button
 	variant="ghost"
 	size="icon"
+	class="max-md:size-11"
 	aria-label={m.ui_theme_toggle()}
 	aria-pressed={theme.dark}
 	onclick={() => theme.set(!theme.dark)}

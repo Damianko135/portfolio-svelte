@@ -1,5 +1,6 @@
 <script lang="ts">
 	import type { Component } from 'svelte';
+	import { newTab } from '#lib/utils.js';
 
 	interface Props {
 		name: string;
@@ -17,7 +18,7 @@
 			<Icon class="size-5" aria-hidden="true" />
 		</span>
 		{#if href}
-			<a class="hover:text-primary underline underline-offset-4" {href}>{name}</a>
+			<a class="hover:text-primary underline underline-offset-4" {href} {...newTab(href)}>{name}</a>
 		{:else}
 			{name}
 		{/if}
