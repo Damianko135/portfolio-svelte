@@ -2,18 +2,81 @@
   IMPORTS & THEMES
   ========================= */
 @import 'tailwindcss';
+@import '@fontsource-variable/schibsted-grotesk';
+@import '@fontsource-variable/commit-mono';
+/* Only for the colours of pages that still use the old design; remove with the last one */
 @import '@skeletonlabs/skeleton';
-@import '@skeletonlabs/skeleton-svelte'; /* Component styles, e.g. the theme switch */
-@import '@skeletonlabs/skeleton/themes/cerberus'; /* Cerberus theme for dark mode */
-@source '../node_modules/@skeletonlabs/skeleton-svelte/dist';
+@import '@skeletonlabs/skeleton/themes/cerberus';
 @custom-variant dark (&:where([data-mode="dark"], [data-mode="dark"] *));
+
+/* =========================
+  DESIGN TOKENS (shadcn-svelte)
+  ========================= */
+:root {
+	--background: oklch(0.985 0.003 170);
+	--foreground: oklch(0.23 0.018 200);
+	--card: var(--background);
+	--card-foreground: var(--foreground);
+	--popover: var(--background);
+	--popover-foreground: var(--foreground);
+	--primary: oklch(0.45 0.085 175);
+	--primary-foreground: oklch(0.985 0.003 170);
+	--secondary: oklch(0.94 0.008 175);
+	--secondary-foreground: var(--foreground);
+	--muted: oklch(0.945 0.007 175);
+	--muted-foreground: oklch(0.45 0.018 200);
+	--accent: var(--muted);
+	--accent-foreground: var(--foreground);
+	--destructive: oklch(0.52 0.19 27);
+	--border: oklch(0.86 0.01 190);
+	--input: oklch(0.7 0.015 190);
+	--ring: var(--primary);
+	--diagram-line: oklch(0.62 0.015 200);
+}
+
+[data-mode='dark'] {
+	--background: oklch(0.225 0.015 205);
+	--foreground: oklch(0.94 0.006 180);
+	--primary: oklch(0.79 0.1 175);
+	--primary-foreground: oklch(0.2 0.02 200);
+	--secondary: oklch(0.3 0.017 205);
+	--muted: oklch(0.29 0.016 205);
+	--muted-foreground: oklch(0.76 0.013 195);
+	--destructive: oklch(0.74 0.15 25);
+	--border: oklch(0.38 0.018 205);
+	--input: oklch(0.52 0.02 205);
+	--diagram-line: oklch(0.6 0.018 205);
+}
+
+@theme inline {
+	--color-background: var(--background);
+	--color-foreground: var(--foreground);
+	--color-card: var(--card);
+	--color-card-foreground: var(--card-foreground);
+	--color-popover: var(--popover);
+	--color-popover-foreground: var(--popover-foreground);
+	--color-primary: var(--primary);
+	--color-primary-foreground: var(--primary-foreground);
+	--color-secondary: var(--secondary);
+	--color-secondary-foreground: var(--secondary-foreground);
+	--color-muted: var(--muted);
+	--color-muted-foreground: var(--muted-foreground);
+	--color-accent: var(--accent);
+	--color-accent-foreground: var(--accent-foreground);
+	--color-destructive: var(--destructive);
+	--color-border: var(--border);
+	--color-input: var(--input);
+	--color-ring: var(--ring);
+	--font-sans: 'Schibsted Grotesk Variable', 'Segoe UI', sans-serif;
+	--font-mono: 'Commit Mono Variable', Consolas, monospace;
+	--radius-md: 0.25rem;
+}
 
 :root {
 	--grid-pattern-size: calc(var(--spacing, 0.25rem) * 5);
 	--icon-size-2xl: calc(var(--spacing, 0.25rem) * 6);
 	--icon-size-3xl: calc(var(--spacing, 0.25rem) * 7.5);
 	--icon-size-4xl: calc(var(--spacing, 0.25rem) * 9);
-	--font-family-base: 'Plus Jakarta Sans', 'Avenir Next', 'Segoe UI', 'Noto Sans', sans-serif;
 	--text-kicker: 0.875rem;
 	--text-body: 1rem;
 	--text-body-lg: 1.125rem;
@@ -26,10 +89,26 @@
 @layer base {
 	html {
 		font-kerning: normal;
+		color-scheme: light;
+		accent-color: var(--primary);
+	}
+
+	html[data-mode='dark'] {
+		color-scheme: dark;
+	}
+
+	::selection {
+		background: var(--primary);
+		color: var(--primary-foreground);
+	}
+
+	:focus-visible {
+		outline: 2px solid var(--ring);
+		outline-offset: 2px;
 	}
 
 	body {
-		font-family: var(--font-family-base);
+		font-family: var(--font-sans);
 		font-size: var(--text-body);
 		line-height: 1.6;
 	}
@@ -162,6 +241,125 @@
 	.animate-expand-on-scroll.visible {
 		transform: scaleX(1);
 		opacity: 1;
+	}
+}
+
+/* =========================
+  REPORT TEXT
+  ========================= */
+.report {
+	font-size: 1.125rem;
+	line-height: 1.65;
+}
+.report > * {
+	max-width: 65ch;
+}
+.report > .wide {
+	max-width: none;
+}
+.report > * + * {
+	margin-top: 1.25rem;
+}
+.report > .wide + *,
+.report > * + .wide {
+	margin-top: 2.5rem;
+}
+.report h2 {
+	margin-top: 3.5rem;
+	font-size: 1.625rem;
+	font-weight: 600;
+	letter-spacing: -0.015em;
+	line-height: 1.25;
+	text-wrap: balance;
+}
+.report h2 + *,
+.report h2 + .wide {
+	margin-top: 0.75rem;
+}
+.report p a {
+	color: var(--primary);
+	text-decoration: underline;
+	text-underline-offset: 0.2em;
+}
+
+/* =========================
+  NETWORK DRAWING (src/lib/diagrams)
+  ========================= */
+.nd-svg {
+	height: auto;
+}
+.nd-h,
+.nd-s {
+	font-family: var(--font-sans);
+}
+.nd-m,
+.nd-b {
+	font-family: var(--font-mono);
+}
+.nd-h,
+.nd-b {
+	font-size: 14px;
+	font-weight: 600;
+	fill: var(--foreground);
+}
+.nd-s,
+.nd-m {
+	font-size: 12.5px;
+	fill: var(--muted-foreground);
+}
+.nd-m {
+	fill: var(--foreground);
+}
+.nd-nl-mobile :is(.nd-s, .nd-m),
+.nd-en-mobile :is(.nd-s, .nd-m) {
+	font-size: 12px;
+}
+.nd-e {
+	text-anchor: end;
+}
+.nd-c {
+	text-anchor: middle;
+}
+.nd-box,
+.nd-line,
+.nd-ret {
+	fill: none;
+	stroke: var(--diagram-line);
+}
+.nd-frame {
+	fill: none;
+	stroke: var(--border);
+}
+.nd-ret {
+	stroke-dasharray: 4 4;
+}
+.nd-acc {
+	fill: none;
+	stroke: var(--primary);
+	stroke-width: 2;
+}
+.nd-rail {
+	fill: none;
+	stroke: var(--foreground);
+	stroke-width: 2;
+}
+.nd-head {
+	fill: var(--diagram-line);
+}
+.nd-headacc {
+	fill: var(--primary);
+}
+
+/* One request travels from the internet to Gitea */
+@media (prefers-reduced-motion: no-preference) {
+	.nd-acc {
+		stroke-dasharray: 1;
+		animation: nd-travel 0.45s cubic-bezier(0.22, 1, 0.36, 1) calc(0.4s + var(--i) * 0.4s) backwards;
+	}
+	@keyframes nd-travel {
+		from {
+			stroke-dashoffset: 1;
+		}
 	}
 }
 
