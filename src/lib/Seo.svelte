@@ -20,7 +20,9 @@
 	const image = `${ORIGIN}/og.png`;
 
 	const base = $derived(new URL(deLocalizeUrl(page.url).pathname, ORIGIN));
-	const hrefFor = (locale: (typeof locales)[number]) => localizeUrl(base, { locale }).href;
+	// SvelteKit redirects /en/ to /en, so point there directly
+	const hrefFor = (locale: (typeof locales)[number]) =>
+		localizeUrl(base, { locale }).href.replace(/\/en\/$/, '/en');
 	const canonical = $derived(hrefFor(getLocale()));
 </script>
 
