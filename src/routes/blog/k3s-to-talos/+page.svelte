@@ -1,26 +1,30 @@
 <script lang="ts">
 	import { Seo } from '#lib';
-	import Nl from '#lib/reports/git-platform/nl.svelte';
-	import En from '#lib/reports/git-platform/en.svelte';
+	import Nl from '#lib/blog/k3s-to-talos/nl.svelte';
+	import En from '#lib/blog/k3s-to-talos/en.svelte';
 	import * as m from '#lib/paraglide/messages.js';
 	import { getLocale } from '#lib/paraglide/runtime.js';
 
-	const Report = getLocale() === 'nl' ? Nl : En;
+	const Post = getLocale() === 'nl' ? Nl : En;
 </script>
 
-<Seo title="{m.report_git_title()} - Damian Korver" description={m.report_git_summary()} />
+<Seo
+	title="{m.post_talos_title()} - Damian Korver"
+	description={m.post_talos_summary()}
+	type="article"
+/>
 
 <article class="mx-auto max-w-5xl px-5 pt-14 pb-24 md:pt-20">
 	<header class="mb-12">
 		<h1
 			class="max-w-[20ch] text-4xl leading-[1.1] font-semibold tracking-[-0.03em] text-balance md:text-5xl"
 		>
-			{m.report_git_title()}
+			{m.post_talos_title()}
 		</h1>
 		<p class="text-muted-foreground mt-5 max-w-[58ch] text-xl text-pretty">
-			{m.report_git_summary()}
+			{m.post_talos_summary()}
 		</p>
-		<p class="text-muted-foreground mt-5">Damian Korver, {m.report_date()}</p>
+		<p class="text-muted-foreground mt-5">{m.post_talos_date()}</p>
 	</header>
-	<div class="report"><Report /></div>
+	<div class="post"><Post /></div>
 </article>

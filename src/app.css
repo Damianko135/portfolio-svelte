@@ -98,26 +98,26 @@
 }
 
 /* =========================
-  REPORT TEXT
+  BLOG TEXT
   ========================= */
-.report {
+.post {
 	font-size: 1.125rem;
 	line-height: 1.65;
 }
-.report > * {
+.post > * {
 	max-width: 65ch;
 }
-.report > .wide {
+.post > .wide {
 	max-width: none;
 }
-.report > * + * {
+.post > * + * {
 	margin-top: 1.25rem;
 }
-.report > .wide + *,
-.report > * + .wide {
+.post > .wide + *,
+.post > * + .wide {
 	margin-top: 2.5rem;
 }
-.report h2 {
+.post h2 {
 	margin-top: 3.5rem;
 	font-size: 1.625rem;
 	font-weight: 600;
@@ -125,11 +125,11 @@
 	line-height: 1.25;
 	text-wrap: balance;
 }
-.report h2 + *,
-.report h2 + .wide {
+.post h2 + *,
+.post h2 + .wide {
 	margin-top: 0.75rem;
 }
-.report p a {
+.post p a {
 	color: var(--primary);
 	text-decoration: underline;
 	text-underline-offset: 0.2em;
@@ -212,6 +212,23 @@
 	@keyframes nd-travel {
 		from {
 			stroke-dashoffset: 1;
+		}
+	}
+}
+
+/* Timeline items slide in while scrolling, where the browser supports it */
+@supports (animation-timeline: view()) {
+	@media (prefers-reduced-motion: no-preference) {
+		.timeline-item {
+			animation: timeline-in linear both;
+			animation-timeline: view();
+			animation-range: entry 0% entry 60%;
+		}
+		@keyframes timeline-in {
+			from {
+				opacity: 0;
+				transform: translateY(2rem);
+			}
 		}
 	}
 }

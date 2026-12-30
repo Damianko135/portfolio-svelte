@@ -36,28 +36,20 @@ test('failed submit keeps the message and focuses the error', async ({ page }) =
 });
 
 for (const [path, lang, other] of [
-	['/reports/git-platform', 'nl', 'English'],
-	['/en/reports/git-platform', 'en', 'Nederlands']
+	['/blog/k3s-to-talos', 'nl', 'English'],
+	['/en/blog/k3s-to-talos', 'en', 'Nederlands']
 ] as const) {
-	test(`report in ${lang} has the drawing and switches language in place`, async ({ page }) => {
+	test(`blog post in ${lang} has the drawing and switches language in place`, async ({ page }) => {
 		await page.goto(`${BASE}${path}`);
 		await expect(page.locator('html')).toHaveAttribute('lang', lang);
 		await expect(page.locator('figure svg:visible')).toHaveCount(1);
 		await page.getByRole('link', { name: other, exact: true }).click();
 		await expect(page.locator('html')).toHaveAttribute('lang', lang === 'nl' ? 'en' : 'nl');
-		await expect(page).toHaveURL(/\/reports\/git-platform$/);
+		await expect(page).toHaveURL(/\/blog\/k3s-to-talos$/);
 	});
 }
 
-for (const path of [
-	'/',
-	'/en',
-	'/reports',
-	'/reports/git-platform',
-	'/projects',
-	'/about',
-	'/contact'
-]) {
+for (const path of ['/', '/en', '/blog', '/blog/k3s-to-talos', '/projects', '/about', '/contact']) {
 	test(`${path} does not scroll sideways on a phone`, async ({ page }) => {
 		await page.setViewportSize({ width: 360, height: 740 });
 		await page.goto(`${BASE}${path}`);

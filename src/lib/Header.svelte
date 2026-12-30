@@ -8,7 +8,7 @@
 
 	const links = [
 		{ name: m.nav_work(), url: localizeHref('/projects') },
-		{ name: m.nav_reports(), url: localizeHref('/reports') },
+		{ name: m.nav_blog(), url: localizeHref('/blog') },
 		{ name: m.nav_about(), url: localizeHref('/about') },
 		{ name: m.nav_contact(), url: localizeHref('/contact') }
 	];
@@ -21,7 +21,11 @@
 	<div
 		class="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-x-8 px-5 py-3 md:flex-nowrap"
 	>
-		<a href={localizeHref('/')} class="py-2 text-lg font-semibold tracking-tight">
+		<a
+			href={localizeHref('/')}
+			class="flex items-center gap-3 py-2 text-lg font-semibold tracking-tight"
+		>
+			<img src="/avatar-small.webp" alt="" width="36" height="36" class="size-9 rounded-full" />
 			{m.header_name()}
 		</a>
 		<nav

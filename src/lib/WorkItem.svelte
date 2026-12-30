@@ -1,15 +1,21 @@
 <script lang="ts">
+	import type { Component } from 'svelte';
+
 	interface Props {
 		name: string;
 		description: string;
 		tools: string;
+		icon: Component;
 		href?: string;
 	}
-	let { name, description, tools, href }: Props = $props();
+	let { name, description, tools, icon: Icon, href }: Props = $props();
 </script>
 
 <li class="grid gap-x-12 gap-y-1 py-6 md:grid-cols-[14rem_1fr]">
-	<h3 class="text-lg font-semibold">
+	<h3 class="flex items-center gap-3 self-start text-lg font-semibold">
+		<span class="bg-muted text-primary grid size-10 shrink-0 place-items-center rounded-md">
+			<Icon class="size-5" aria-hidden="true" />
+		</span>
 		{#if href}
 			<a class="hover:text-primary underline underline-offset-4" {href}>{name}</a>
 		{:else}

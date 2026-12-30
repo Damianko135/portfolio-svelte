@@ -10,10 +10,7 @@
 </script>
 
 <footer class="border-border bg-background border-t">
-	<div
-		class="text-muted-foreground mx-auto flex max-w-5xl flex-col gap-4 px-5 py-8 sm:flex-row sm:justify-between"
-	>
-		<p>&copy; {new Date().getFullYear()} {m.header_name()}</p>
+	<div class="text-muted-foreground mx-auto max-w-5xl px-5 py-8">
 		<ul class="flex flex-wrap gap-x-6 gap-y-2">
 			{#each links as link (link.url)}
 				<li>

@@ -11,7 +11,7 @@
 	interface Props {
 		title: string;
 		description: string;
-		type?: 'website' | 'profile';
+		type?: 'website' | 'profile' | 'article';
 	}
 
 	let { title, description, type = 'website' }: Props = $props();

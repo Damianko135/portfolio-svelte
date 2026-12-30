@@ -8,7 +8,7 @@
 	import * as m from '#lib/paraglide/messages.js';
 	import { localizeHref } from '#lib/paraglide/runtime.js';
 
-	const report = localizeHref('/reports/git-platform');
+	const post = localizeHref('/blog/k3s-to-talos');
 	const platformCode = 'https://github.com/Damianko135/gitea-k3s';
 
 	const otherWork = [work.lemnos(), work.internship(), work.tandem()];
@@ -51,7 +51,7 @@
 			{m.home_hero_subtitle()}
 		</p>
 		<div class="mt-8 flex flex-wrap gap-3">
-			<Button href={report} size="lg" class="px-4">
+			<Button href={post} size="lg" class="px-4">
 				{m.home_cta_primary()}
 				<ArrowRightIcon data-icon="inline-end" />
 			</Button>
@@ -60,32 +60,38 @@
 			</Button>
 		</div>
 	</section>
+</div>
 
-	<figure>
-		<NetworkDiagram />
-		<figcaption class="text-muted-foreground mt-4 max-w-[65ch] text-sm">
-			{m.home_diagram_caption()}
-		</figcaption>
-	</figure>
+<div class="bg-muted border-border border-y">
+	<div class="mx-auto max-w-5xl px-5 py-14 md:py-16">
+		<figure>
+			<NetworkDiagram />
+			<figcaption class="text-muted-foreground mt-4 max-w-[65ch] text-sm">
+				{m.home_diagram_caption()}
+			</figcaption>
+		</figure>
 
-	<section class="mt-14 md:mt-16">
-		<h2 class="max-w-[24ch] text-3xl leading-tight font-semibold tracking-tight text-balance">
-			{m.home_platform_heading()}
-		</h2>
-		<div class="mt-5 grid gap-x-12 gap-y-4 text-lg md:grid-cols-2">
-			<p>{m.home_platform_p1()}</p>
-			<p>{m.home_platform_p2()}</p>
-		</div>
-		<p class="mt-6 flex flex-wrap gap-x-8 gap-y-3">
-			<a class="text-primary font-medium underline underline-offset-4" href={report}>
-				{m.home_platform_report()}
-			</a>
-			<a class="text-primary font-medium underline underline-offset-4" href={platformCode}>
-				{m.home_platform_code()}
-			</a>
-		</p>
-	</section>
+		<section class="mt-14 md:mt-16">
+			<h2 class="max-w-[24ch] text-3xl leading-tight font-semibold tracking-tight text-balance">
+				{m.home_platform_heading()}
+			</h2>
+			<div class="mt-5 grid gap-x-12 gap-y-4 text-lg md:grid-cols-2">
+				<p>{m.home_platform_p1()}</p>
+				<p>{m.home_platform_p2()}</p>
+			</div>
+			<p class="mt-6 flex flex-wrap gap-x-8 gap-y-3">
+				<a class="text-primary font-medium underline underline-offset-4" href={post}>
+					{m.home_platform_post()}
+				</a>
+				<a class="text-primary font-medium underline underline-offset-4" href={platformCode}>
+					{m.home_platform_code()}
+				</a>
+			</p>
+		</section>
+	</div>
+</div>
 
+<div class="mx-auto max-w-5xl px-5">
 	<section class="mt-24">
 		<h2 class="text-2xl font-semibold tracking-tight">{m.home_work_heading()}</h2>
 		<ul class="divide-border border-border mt-5 divide-y border-y">
