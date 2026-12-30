@@ -42,12 +42,21 @@ for (const [path, lang, other] of [
 	test(`blog post in ${lang} has the drawing and switches language in place`, async ({ page }) => {
 		await page.goto(`${BASE}${path}`);
 		await expect(page.locator('html')).toHaveAttribute('lang', lang);
-		await expect(page.locator('figure svg:visible')).toHaveCount(1);
+		await expect(page.locator('figure .d2 > svg:visible')).toHaveCount(4);
 		await page.getByRole('link', { name: other, exact: true }).click();
 		await expect(page.locator('html')).toHaveAttribute('lang', lang === 'nl' ? 'en' : 'nl');
 		await expect(page).toHaveURL(/\/blog\/k3s-to-talos$/);
 	});
 }
+
+test('the moving lines in the drawings can be paused', async ({ page }) => {
+	// The button only works once the page has hydrated
+	await page.goto(`${BASE}/blog/k3s-to-talos`, { waitUntil: 'networkidle' });
+	const line = page.locator('.d2 .animated-connection:visible').first();
+	await expect(line).toHaveCSS('animation-play-state', 'running');
+	await page.getByRole('button', { name: 'Pauzeer animatie' }).first().click();
+	await expect(line).toHaveCSS('animation-play-state', 'paused');
+});
 
 const postPaths = [
 	'/blog/certificates-a-day-too-late',

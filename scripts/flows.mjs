@@ -4,6 +4,7 @@ import { rmSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { D2 } from '@d2lang/d2';
+import { platform } from './platform.mjs';
 
 const node = (id, label) => `${id}: "${label}"\n`;
 const nodes = (labels) =>
@@ -86,34 +87,49 @@ const drawings = {
 	}
 };
 
+// The Git platform, before (K3s, github.com/Damianko135/gitea-k3s, tag k3s-final)
+// and now (Talos). Both show the Proxmox host, its bridge, the VMs with their
+// network cards and disks, and the cluster. Addresses are examples.
+const lines = (...l) => `"${l.join('\\n')}"`;
+const group = 'grid-columns: 1\n    grid-gap: 8';
+const bare = 'style: {fill: transparent; stroke: transparent}';
+
+Object.assign(drawings, platform);
+
 const out = join(dirname(fileURLToPath(import.meta.url)), '../src/lib/diagrams');
 for (const f of readdirSync(out))
-	if (/^(push|rules|delete|ssh|pull)\./.test(f)) rmSync(join(out, f));
+	if (/^(push|rules|delete|ssh|pull|k3s|talos)(-start|-infra|-apps)?\./.test(f))
+		rmSync(join(out, f));
 
+const moving = '(** -> **)[*].style.animated: true\n(** <- **)[*].style.animated: true\n';
 const d2 = new D2();
 for (const [name, drawing] of Object.entries(drawings))
 	for (const lang of ['nl', 'en']) {
 		const [title, labels] = drawing[lang];
 		const sizes = drawing.wide
 			? [
-					['desktop', 'right'],
+					['desktop', drawing.direction ?? 'right'],
 					['mobile', 'down']
 				]
 			: [['any', 'down']];
 		for (const [size, direction] of sizes) {
 			const svg = await d2.renderSVG(
-				`direction: ${direction}\n${drawing.source(labels)}\n(** -> **)[*].style.animated: true\n(** <- **)[*].style.animated: true\n`,
+				`direction: ${direction}\n${drawing.source(labels, direction)}\n${drawing.calm ? '' : moving}`,
 				{
 					pad: 4,
 					noXMLTag: true,
 					salt: `${name}-${lang}-${size}`,
 					title,
+					description: drawing.description?.[lang],
 					// ELK keeps the arrows short, which matters when a drawing runs downwards
 					layout: drawing.layout ?? (direction === 'down' ? 'elk' : 'dagre')
 				}
 			);
 			// Its own size, so the text is as large in every drawing; CSS shrinks what does not fit
-			const sized = svg.replace(/viewBox="0 0 (\d+) (\d+)"/, 'width="$1" $&');
+			const sized = svg.replace(
+				/viewBox="0 0 (\d+) \d+"/,
+				(box, width) => `width="${Math.round(width * (drawing.zoom ?? 1))}" ${box}`
+			);
 			writeFileSync(join(out, `${name}.${lang}.${size}.svg`), sized);
 		}
 	}

@@ -35,9 +35,9 @@
 	OpenTofu en ingericht met Ansible. Argo CD haalde daarna alles wat erop moest draaien uit Git.
 </p>
 <figure class="wide">
-	<NetworkDiagram />
+	<NetworkDiagram parts={['k3s-start']} />
 	<figcaption class="text-muted-foreground mt-4 max-w-[65ch] text-sm">
-		Het platform op K3s. Namen en adressen zijn voorbeelden.
+		Eerst: alles in één VLAN. Namen en adressen zijn voorbeelden.
 	</figcaption>
 </figure>
 <h2>En toen kwam er een netwerk bij</h2>
@@ -52,6 +52,12 @@
 	update en ben je klaar. Met acht servers waar andere mensen hun code op hebben staan, word je daar
 	op een gegeven moment best moe van.
 </p>
+<figure class="wide">
+	<NetworkDiagram parts={['k3s-infra']} />
+	<figcaption class="text-muted-foreground mt-4 max-w-[65ch] text-sm">
+		Met het openbare netwerk erbij.
+	</figcaption>
+</figure>
 <h2>Een Linux waar je niet op kan inloggen</h2>
 <p>
 	Op mijn stage had ik al een cluster gebouwd met Talos. Dat is ook gewoon Linux, dus van
@@ -66,12 +72,22 @@
 	De server start opnieuw op met een vers systeem en je kan door naar de volgende. Dat wilde ik dus
 	ook voor het Git-platform.
 </p>
+<figure class="wide">
+	<NetworkDiagram parts={['talos-infra']} />
+	<figcaption class="text-muted-foreground mt-4 max-w-[65ch] text-sm">Op Talos.</figcaption>
+</figure>
 <h2>Verhuizen</h2>
 <p>
 	Het nieuwe cluster heb ik eerst naast het oude gezet, op een tijdelijk adres. Zo kon ik testen
 	terwijl iedereen die er nog was gewoon door kon werken. Toen het draaide, heeft een script de data
 	overgezet en heb ik het echte adres omgehangen. Het platform is maar heel even weg geweest.
 </p>
+<figure class="wide">
+	<NetworkDiagram parts={['talos-apps']} />
+	<figcaption class="text-muted-foreground mt-4 max-w-[65ch] text-sm">
+		Wat er nu op draait.
+	</figcaption>
+</figure>
 <p>
 	Natuurlijk ging niet alles vanzelf. De CI-runners waren vergeten wie ze waren en moesten opnieuw
 	worden aangemeld. En één server van Garage, waar de bestanden in staan, kwam na een herstart niet

@@ -28,7 +28,6 @@
 	--border: oklch(0.86 0.01 190);
 	--input: oklch(0.62 0.015 190);
 	--ring: var(--primary);
-	--diagram-line: oklch(0.62 0.015 200);
 	--branch-1: oklch(0.55 0.15 260);
 	--branch-2: oklch(0.6 0.16 45);
 	--branch-3: oklch(0.55 0.17 320);
@@ -49,7 +48,6 @@
 	--destructive: oklch(0.74 0.15 25);
 	--border: oklch(0.38 0.018 205);
 	--input: oklch(0.52 0.02 205);
-	--diagram-line: oklch(0.6 0.018 205);
 	--branch-1: oklch(0.74 0.12 260);
 	--branch-2: oklch(0.77 0.13 55);
 	--branch-3: oklch(0.75 0.13 320);
@@ -124,6 +122,14 @@
 .post > .wide {
 	max-width: none;
 }
+/* A drawing that needs more room than the text column, where the screen has it */
+@media (min-width: 80rem) {
+	.breakout {
+		--wide: min(100vw - 3rem, 80rem);
+		width: var(--wide);
+		margin-left: calc((100% - var(--wide)) / 2);
+	}
+}
 .post > * + * {
 	margin-top: 1.25rem;
 }
@@ -180,11 +186,36 @@
 .d2 svg .fill-N7 {
 	fill: transparent;
 }
+.d2 svg .fill-B4,
+.d2 svg .fill-B5 {
+	fill: color-mix(in srgb, var(--muted) 45%, transparent);
+}
+.d2 svg .stroke-B2 {
+	stroke: var(--primary);
+}
+.d2 svg .fill-B2 {
+	fill: var(--primary);
+}
 .d2 svg .fill-B6 {
 	fill: var(--muted);
 }
 .d2 svg .fill-N1 {
 	fill: var(--foreground);
+}
+/* !important: D2 sets the animation in a style attribute */
+[data-paused='true'] .d2 .animated-connection {
+	animation-play-state: paused !important;
+}
+/* In the network drawing the first line of a box is its name, the rest is detail */
+.d2[data-name^='k3s'] .shape ~ text tspan ~ tspan,
+.d2[data-name^='talos'] .shape ~ text tspan ~ tspan {
+	font-family: var(--font-sans);
+	font-size: 0.875em;
+	fill: var(--muted-foreground);
+}
+/* On the tinted band of the home page the boxes need the page colour to stand out */
+.bg-muted .d2 svg .fill-B6 {
+	fill: var(--background);
 }
 .d2 svg .fill-N2 {
 	fill: var(--muted-foreground);
@@ -194,90 +225,6 @@
 }
 .d2 svg .stroke-B1 {
 	stroke: var(--primary);
-}
-
-/* =========================
-  NETWORK DRAWING (src/lib/diagrams)
-  ========================= */
-.nd-svg {
-	height: auto;
-}
-.nd-h,
-.nd-s {
-	font-family: var(--font-sans);
-}
-.nd-m,
-.nd-b {
-	font-family: var(--font-mono);
-}
-.nd-h,
-.nd-b {
-	font-size: 14px;
-	font-weight: 600;
-	fill: var(--foreground);
-}
-.nd-s,
-.nd-m {
-	font-size: 12.5px;
-	fill: var(--muted-foreground);
-}
-.nd-m {
-	fill: var(--foreground);
-}
-.nd-nl-mobile :is(.nd-s, .nd-m),
-.nd-en-mobile :is(.nd-s, .nd-m) {
-	font-size: 12px;
-}
-.nd-e {
-	text-anchor: end;
-}
-.nd-c {
-	text-anchor: middle;
-}
-.nd-box,
-.nd-line,
-.nd-ret {
-	fill: none;
-	stroke: var(--diagram-line);
-}
-.nd-frame {
-	fill: none;
-	stroke: var(--border);
-}
-.nd-ret {
-	stroke-dasharray: 4 4;
-}
-.nd-acc {
-	fill: none;
-	stroke: var(--primary);
-	stroke-width: 2;
-}
-.nd-rail {
-	fill: none;
-	stroke: var(--foreground);
-	stroke-width: 2;
-}
-.nd-head {
-	fill: var(--diagram-line);
-}
-.nd-headacc {
-	fill: var(--primary);
-}
-
-/* One request travels from the internet to Gitea */
-@media (prefers-reduced-motion: no-preference) {
-	.nd-acc {
-		stroke-dasharray: 1;
-		animation: nd-travel 0.45s cubic-bezier(0.22, 1, 0.36, 1) calc(0.4s + var(--i) * 0.4s) backwards;
-	}
-	[data-waiting] .nd-acc {
-		animation-play-state: paused;
-	}
-	@keyframes nd-travel {
-		from {
-			stroke-dashoffset: 1;
-		}
-	}
 }
 
 /* Timeline items fade in while scrolling, where the browser supports it */

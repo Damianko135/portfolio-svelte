@@ -52,6 +52,9 @@
 		return () => node.removeEventListener('touchstart', stop);
 	}
 
+	// With reduced motion only the dragged box moves (WCAG 2.3.3)
+	const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+
 	function move(event: PointerEvent) {
 		if (!dragged) return;
 		const svg = (event.currentTarget as SVGElement).closest('svg')!;
@@ -60,12 +63,17 @@
 		);
 		dragged.fx = clamp(p.x, W);
 		dragged.fy = clamp(p.y, H);
+		if (still()) {
+			dragged.x = dragged.fx;
+			dragged.y = dragged.fy;
+			nodes = snapshot();
+		}
 	}
 	function grab(event: PointerEvent, id: string) {
 		dragged = all.find((n) => n.id === id);
 		(event.currentTarget as SVGElement).setPointerCapture(event.pointerId);
 		move(event);
-		simulation.alphaTarget(0.3).restart();
+		if (!still()) simulation.alphaTarget(0.3).restart();
 	}
 	function drop() {
 		if (!dragged) return;
