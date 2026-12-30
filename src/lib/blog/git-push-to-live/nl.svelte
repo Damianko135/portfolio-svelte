@@ -1,3 +1,7 @@
+<script lang="ts">
+	import Drawing from '#lib/Drawing.svelte';
+</script>
+
 <p>
 	Op mijn stage wilde ik dat je voor het deployen van een app alleen hoeft te pushen. Geen
 	deploy-knop en geen <code>kubectl</code>. Wat in Git staat, dat draait.
@@ -10,6 +14,10 @@
 	een Helm chart die alle apps delen. Je krijgt er meteen een certificaat, een DNS-naam en network policies
 	bij. Na een minuut of vijf staat het live, en je ziet een vinkje bij je eigen commit.
 </p>
+<figure class="wide">
+	<Drawing name="push" />
+</figure>
+<p>Zelf doe je alleen het eerste blokje, de rest gaat vanzelf.</p>
 <h2>Bouwen zonder extra rechten</h2>
 <p>
 	De CI-runner draait expres niet privileged. Daardoor vielen de normale manieren om images te

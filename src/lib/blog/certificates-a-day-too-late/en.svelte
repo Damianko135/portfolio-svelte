@@ -1,3 +1,7 @@
+<script lang="ts">
+	import CertTimeline from '#lib/CertTimeline.svelte';
+</script>
+
 <p>
 	My internship has its own certificate authority, step-ca. Services fetch their TLS certificate
 	from it, the same way you would with Let's Encrypt. Only GitLab's certificate kept getting
@@ -15,7 +19,10 @@
 </p>
 <p>The fix is one option:</p>
 <pre><code>--days 20</code></pre>
-<p>Now it renews after 20 days and there are 10 to spare.</p>
+<p>Now it renews after 20 days and there are 10 to spare. Side by side it looks like this:</p>
+<figure class="wide">
+	<CertTimeline />
+</figure>
 <h2>In code, not by hand</h2>
 <p>
 	I could have just changed the cronjob. Instead this became the first real job for OpenVox, which

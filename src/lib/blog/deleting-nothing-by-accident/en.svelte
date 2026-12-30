@@ -1,3 +1,7 @@
+<script lang="ts">
+	import Drawing from '#lib/Drawing.svelte';
+</script>
+
 <p>
 	On the platform at my internship the list of repos is also the list of running apps. Argo CD
 	creates an app for every repo with a configuration file. Handy, but a problem in GitLab then looks
@@ -13,9 +17,15 @@
 <p>Since then an alert fires within ten minutes when two apps claim the same address.</p>
 <h2>Removing is slow now</h2>
 <p>
-	What if GitLab briefly returns an empty list? By default Argo CD then deletes everything. Now a
-	disappeared app just keeps running. It is only cleaned up after 30 days, and if more than 30%
-	looks orphaned at once, nothing happens. That looks like an outage, not like a cleanup.
+	What if GitLab briefly returns an empty list? By default Argo CD then deletes everything. Now it
+	goes like this:
+</p>
+<figure class="wide">
+	<Drawing name="delete" />
+</figure>
+<p>
+	So an app that disappears from the list just keeps running at first. And if a lot seems to be gone
+	at once, that is more likely an outage than someone cleaning up.
 </p>
 <h2>Rehearsed first</h2>
 <p>

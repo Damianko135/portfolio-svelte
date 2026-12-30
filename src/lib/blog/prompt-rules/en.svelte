@@ -1,8 +1,19 @@
+<script lang="ts">
+	import Drawing from '#lib/Drawing.svelte';
+</script>
+
 <p>
 	One lesson kept coming back in my agent factory. Telling a model "never do this" works most of the
 	time. Most of the time just isn't enough for code that talks to network equipment. So every rule
 	that matters became a check that a script runs, instead of a sentence a model reads.
 </p>
+<p>
+	This is how a merge request gets through. If a check fails or the reviewer rejects it, it goes
+	back to the coder.
+</p>
+<figure class="wide">
+	<Drawing name="rules" />
+</figure>
 <h2>Checks that come from mistakes</h2>
 <p>
 	Every merge request goes through the same gate: linting, unit tests, a secret scan and a few more.

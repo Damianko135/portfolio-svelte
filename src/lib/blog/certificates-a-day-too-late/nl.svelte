@@ -1,3 +1,7 @@
+<script lang="ts">
+	import CertTimeline from '#lib/CertTimeline.svelte';
+</script>
+
 <p>
 	Op mijn stage hebben we een eigen CA draaien, step-ca. Daar halen services zelf hun certificaat
 	op, net zoals je dat bij Let's Encrypt doet. Alleen zat het certificaat van GitLab steeds bijna
@@ -14,7 +18,10 @@
 </p>
 <p>De oplossing is één optie:</p>
 <pre><code>--days 20</code></pre>
-<p>Nu vernieuwt hij na 20 dagen en heb je er nog 10 over.</p>
+<p>Nu vernieuwt hij na 20 dagen en heb je er nog 10 over. Naast elkaar ziet dat er zo uit:</p>
+<figure class="wide">
+	<CertTimeline />
+</figure>
 <h2>Niet met de hand</h2>
 <p>
 	Ik had ook gewoon de cronjob aan kunnen passen. In plaats daarvan werd dit de eerste echte klus

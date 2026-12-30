@@ -1,9 +1,20 @@
+<script lang="ts">
+	import Drawing from '#lib/Drawing.svelte';
+</script>
+
 <p>
 	Bij mijn agent-factory kwam ik steeds op hetzelfde uit. Als je tegen een model zegt "doe dit
 	nooit", gaat dat meestal goed. Alleen is meestal niet genoeg bij code die met netwerkapparatuur
 	praat. Dus elke regel die er echt toe doet, is nu een check in een script, en niet alleen een zin
 	in een prompt.
 </p>
+<p>
+	Zo gaat een merge request er doorheen. Faalt een check of keurt de reviewer het af, dan gaat het
+	terug naar de coder.
+</p>
+<figure class="wide">
+	<Drawing name="rules" />
+</figure>
 <h2>Checks die uit fouten komen</h2>
 <p>
 	Elke merge request gaat door dezelfde checks: linten, unit tests, een secret scan en nog een paar.

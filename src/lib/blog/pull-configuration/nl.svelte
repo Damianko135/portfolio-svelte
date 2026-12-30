@@ -1,3 +1,7 @@
+<script lang="ts">
+	import Drawing from '#lib/Drawing.svelte';
+</script>
+
 <p>
 	De servers op mijn stage werden met de hand ingericht. Hier een package, daar een config-bestand,
 	en met een beetje geluk stond het ergens opgeschreven. Ik wilde het in code hebben, zodat je een
@@ -11,7 +15,20 @@
 	elke server en nog een server erbij.
 </p>
 <h2>Wie mag waar inloggen?</h2>
-<p>Toen heb ik gevraagd hoe het eruitziet als je er met een security-bril naar kijkt.</p>
+<p>
+	Toen heb ik gevraagd hoe het eruitziet als je er met een security-bril naar kijkt. Let vooral op
+	welke kant de pijlen op wijzen.
+</p>
+<figure class="wide grid gap-10 md:grid-cols-2">
+	<div>
+		<p class="mb-4 text-center font-semibold">Push (Ansible, SSH)</p>
+		<Drawing name="ssh" />
+	</div>
+	<div>
+		<p class="mb-4 text-center font-semibold">Pull (OpenVox, TLS)</p>
+		<Drawing name="pull" />
+	</div>
+</figure>
 <p>
 	Met Ansible logt één machine via SSH in op al je servers. Die heeft dus de sleutels van alles.
 	Heeft iemand die machine of de CI-runner te pakken, dan heeft die alles.

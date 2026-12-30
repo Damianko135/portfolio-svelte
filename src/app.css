@@ -169,6 +169,34 @@
 }
 
 /* =========================
+  D2 DRAWINGS (scripts/flows.mjs)
+  ========================= */
+.d2 > svg {
+	display: block;
+	margin-inline: auto;
+	max-width: 100%;
+	height: auto;
+}
+.d2 svg .fill-N7 {
+	fill: transparent;
+}
+.d2 svg .fill-B6 {
+	fill: var(--muted);
+}
+.d2 svg .fill-N1 {
+	fill: var(--foreground);
+}
+.d2 svg .fill-N2 {
+	fill: var(--muted-foreground);
+}
+.d2 svg .fill-B1 {
+	fill: var(--primary);
+}
+.d2 svg .stroke-B1 {
+	stroke: var(--primary);
+}
+
+/* =========================
   NETWORK DRAWING (src/lib/diagrams)
   ========================= */
 .nd-svg {
