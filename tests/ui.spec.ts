@@ -60,3 +60,13 @@ for (const path of ['/', '/en', '/reports', '/reports/git-platform', '/projects'
 		expect(content).toBeLessThanOrEqual(screen ?? 0);
 	});
 }
+
+for (const path of ['//example.com/x', '/en//example.com/x']) {
+	test(`language links stay on this site for ${path}`, async ({ page }) => {
+		await page.goto(`${BASE}${path}`);
+		const hosts = await page
+			.locator('header a[hreflang]')
+			.evaluateAll((links) => links.map((a) => (a as HTMLAnchorElement).host));
+		expect(hosts).toEqual([new URL(BASE).host, new URL(BASE).host]);
+	});
+}

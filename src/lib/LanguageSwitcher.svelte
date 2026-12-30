@@ -1,18 +1,22 @@
 <script lang="ts">
 	import { page } from '$app/state';
-	import { deLocalizeHref, getLocale, locales, localizeHref } from '#lib/paraglide/runtime.js';
+	import { getLocale, locales, localizeUrl } from '#lib/paraglide/runtime.js';
 	import { cn } from '#lib/utils.js';
 	import * as m from '#lib/paraglide/messages.js';
 
 	const names = { nl: 'Nederlands', en: 'English' };
-	const base = $derived(deLocalizeHref(page.url.pathname));
+	// Absolute, so a path like //example.com cannot turn into a link to another site
+	const hrefFor = (locale: (typeof locales)[number]) => {
+		const url = localizeUrl(page.url, { locale });
+		return page.url.origin + url.pathname;
+	};
 </script>
 
 <!-- Full page load: the texts are read once, when a page is created -->
 <div role="group" aria-label={m.ui_language_select()} class="flex text-sm" data-sveltekit-reload>
 	{#each locales as locale (locale)}
 		<a
-			href={localizeHref(base, { locale })}
+			href={hrefFor(locale)}
 			lang={locale}
 			hreflang={locale}
 			aria-label={names[locale]}
