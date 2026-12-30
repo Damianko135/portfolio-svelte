@@ -31,7 +31,6 @@
 		"@inlang/paraglide-js": "^3.5.1",
 		"@lucide/svelte": "^1.96.0",
 		"@playwright/test": "^1.66.1",
-		"@skeletonlabs/skeleton": "^5.0.7",
 		"@sveltejs/adapter-cloudflare": "^9.1.0",
 		"@sveltejs/adapter-node": "^6.0.8",
 		"@sveltejs/kit": "^3.7.0",
@@ -76,7 +75,6 @@
 	},
 	"dependencies": {
 		"@cloudflare/puppeteer": "^3.0.0",
-		"@iconify/svelte": "^5.2.5",
 		"super-sitemap": "^2.0.6"
 	},
 	"lint-staged": {

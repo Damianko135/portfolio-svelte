@@ -49,7 +49,15 @@ for (const [path, lang, other] of [
 	});
 }
 
-for (const path of ['/', '/en', '/reports', '/reports/git-platform', '/projects', '/contact']) {
+for (const path of [
+	'/',
+	'/en',
+	'/reports',
+	'/reports/git-platform',
+	'/projects',
+	'/about',
+	'/contact'
+]) {
 	test(`${path} does not scroll sideways on a phone`, async ({ page }) => {
 		await page.setViewportSize({ width: 360, height: 740 });
 		await page.goto(`${BASE}${path}`);

@@ -2,7 +2,8 @@
 	import ArrowRightIcon from '@lucide/svelte/icons/arrow-right';
 	import { Seo } from '#lib';
 	import NetworkDiagram from '#lib/NetworkDiagram.svelte';
-	import Pending from '#lib/Pending.svelte';
+	import WorkItem from '#lib/WorkItem.svelte';
+	import { work } from '#lib/work.ts';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import * as m from '#lib/paraglide/messages.js';
 	import { localizeHref } from '#lib/paraglide/runtime.js';
@@ -10,11 +11,13 @@
 	const report = localizeHref('/reports/git-platform');
 	const platformCode = 'https://github.com/Damianko135/gitea-k3s';
 
+	const otherWork = [work.lemnos(), work.internship(), work.tandem()];
+
 	const skills = [
 		{
 			what: m.home_skills_k8s(),
 			tools: 'K3s, Talos Linux, Argo CD, Helm, Kustomize',
-			where: m.home_skills_platform()
+			where: m.home_skills_both()
 		},
 		{
 			what: m.home_skills_iac(),
@@ -24,13 +27,14 @@
 		{
 			what: m.home_skills_net(),
 			tools: m.home_skills_net_tools(),
-			where: m.home_skills_platform()
+			where: m.home_skills_both()
 		},
 		{
 			what: m.home_skills_web(),
 			tools: 'SvelteKit, TypeScript, Docker',
 			where: m.home_skills_site()
-		}
+		},
+		{ what: m.home_skills_software(), tools: 'Rust', where: 'Lemnos' }
 	];
 </script>
 
@@ -85,37 +89,7 @@
 	<section class="mt-24">
 		<h2 class="text-2xl font-semibold tracking-tight">{m.home_work_heading()}</h2>
 		<ul class="divide-border border-border mt-5 divide-y border-y">
-			<li class="grid gap-x-12 gap-y-1 py-6 md:grid-cols-[14rem_1fr]">
-				<h3 class="text-lg font-semibold">
-					<a
-						class="hover:text-primary underline underline-offset-4"
-						href="https://www.tandem-it.nl"
-					>
-						Tandem IT
-					</a>
-				</h3>
-				<div>
-					<p class="max-w-[60ch]">{m.home_work_tandem()}</p>
-					<p class="text-muted-foreground mt-1">SvelteKit, TypeScript, Docker</p>
-				</div>
-			</li>
-			<li class="grid gap-x-12 gap-y-1 py-6 md:grid-cols-[14rem_1fr]">
-				<h3 class="text-lg font-semibold">
-					<a
-						class="hover:text-primary underline underline-offset-4"
-						href="https://github.com/hephaistos-rs/lemnos"
-					>
-						Lemnos
-					</a>
-				</h3>
-				<div class="flex flex-col gap-3">
-					<div>
-						<p class="max-w-[60ch]">{m.home_work_lemnos()}</p>
-						<p class="text-muted-foreground mt-1">Rust</p>
-					</div>
-					<Pending>{m.home_work_lemnos_pending()}</Pending>
-				</div>
-			</li>
+			{#each otherWork as item (item.name)}<WorkItem {...item} />{/each}
 		</ul>
 		<p class="mt-5">
 			<a
@@ -149,7 +123,6 @@
 				{/each}
 			</tbody>
 		</table>
-		<div class="mt-6"><Pending>{m.home_skills_pending()}</Pending></div>
 	</section>
 
 	<section class="my-24">

@@ -1,6 +1,5 @@
 <script lang="ts">
 	import NetworkDiagram from '#lib/NetworkDiagram.svelte';
-	import Pending from '#lib/Pending.svelte';
 	import Comparison from './Comparison.svelte';
 </script>
 
@@ -79,13 +78,30 @@
 	The move took place on 28 December 2026. Hardly anyone works during the Christmas holiday, so a
 	longer outage would not have bothered anyone.
 </p>
-<Pending>what went most wrong during the move, and how you solved it.</Pending>
+<p>
+	That margin was barely needed. The Talos cluster first ran next to the K3s cluster, on a temporary
+	address. Only once that worked did a script copy the data and did the public address move. The
+	platform was unreachable only briefly.
+</p>
+<p>
+	It was not entirely flawless. The runners had to register again after the move. And a restarted
+	Garage node did not rejoin the storage cluster, because the other nodes remembered its old
+	address. I reproduced that locally first, and then fixed it.
+</p>
+<p>
+	The improvements came only after everything was running: the repositories to CephFS, a second
+	Gitea replica and a Valkey that survives a failure.
+</p>
 
 <h2>What has been tested</h2>
 <p>
 	On 29 December I restored the backups: the database, the Git repositories and the object storage.
-	So the data can be recovered. What I have not tested yet is starting a complete Gitea on top of
-	that restored data. Until then a full recovery is plausible, but not proven.
+	I then checked the repositories with <code>git fsck</code>. It paid off at once: an older
+	PostgreSQL version refuses the backup of a newer one. That is now in the recovery instructions.
+</p>
+<p>
+	What I have not tested yet is starting a complete Gitea on top of that restored data. Until then a
+	full recovery is plausible, but not proven.
 </p>
 
 <h2>Where the limits are</h2>
@@ -95,4 +111,13 @@
 </p>
 
 <h2>What I would do differently</h2>
-<Pending>what you would approach differently next time, and why.</Pending>
+<p>
+	Not much, and that is partly because of the environment. Everything around the platform was being
+	replaced, from the firewall to the switches. So I started with a firewall of my own as a virtual
+	machine, to change as little as possible in the one that belonged to the programme.
+</p>
+<p>
+	That choice had a price. Traffic now passed two firewalls in a row, and that soon became a
+	performance problem. Later it became noticeably faster. I suspect packets were being lost along
+	the way, but I never measured it. So it is no more than a suspicion.
+</p>

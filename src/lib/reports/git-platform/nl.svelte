@@ -1,6 +1,5 @@
 <script lang="ts">
 	import NetworkDiagram from '#lib/NetworkDiagram.svelte';
-	import Pending from '#lib/Pending.svelte';
 	import Comparison from './Comparison.svelte';
 </script>
 
@@ -80,14 +79,30 @@
 	De overstap was op 28 december 2026. In de kerstvakantie werkt bijna niemand, dus als het platform
 	langer uit de lucht zou zijn, had niemand daar last van.
 </p>
-<Pending>wat er tijdens de overstap het meest misging, en hoe je dat hebt opgelost.</Pending>
+<p>
+	Dat bleek nauwelijks nodig. Het Talos-cluster stond eerst naast het K3s-cluster, op een tijdelijk
+	adres. Pas toen dat werkte, kopieerde een script de gegevens en verhuisde het openbare adres. Het
+	platform was maar kort onbereikbaar.
+</p>
+<p>
+	Helemaal vlekkeloos ging het niet. De runners moesten zich na de verhuizing opnieuw aanmelden. En
+	een herstarte Garage-node kwam niet terug in het opslagcluster, omdat de andere nodes zijn oude
+	adres onthielden. Dat heb ik eerst lokaal nagebootst en daarna opgelost.
+</p>
+<p>
+	Pas toen alles draaide, kwamen de verbeteringen: de repositories naar CephFS, een tweede
+	Gitea-replica en een Valkey die uitval opvangt.
+</p>
 
 <h2>Wat is getest</h2>
 <p>
 	Op 29 december heb ik de back-ups teruggezet: de database, de Git-repositories en de objectopslag.
-	De gegevens zijn dus terug te halen. Wat ik nog niet heb getest, is een complete Gitea starten
-	bovenop die teruggezette gegevens. Tot die tijd is een volledig herstel aannemelijk, maar niet
-	bewezen.
+	De repositories heb ik daarna met <code>git fsck</code> gecontroleerd. Dat leverde meteen iets op: een
+	oudere PostgreSQL-versie weigert de back-up van een nieuwere. Dat staat nu in de herstelinstructie.
+</p>
+<p>
+	Wat ik nog niet heb getest, is een complete Gitea starten bovenop die teruggezette gegevens. Tot
+	die tijd is een volledig herstel aannemelijk, maar niet bewezen.
 </p>
 
 <h2>Waar de grenzen liggen</h2>
@@ -97,4 +112,13 @@
 </p>
 
 <h2>Wat ik anders zou doen</h2>
-<Pending>wat je bij een volgende keer anders zou aanpakken, en waarom.</Pending>
+<p>
+	Niet veel, en dat komt ook door de omgeving. Rond het platform werd alles vervangen, van de
+	firewall tot de switches. Daarom begon ik met een eigen firewall als virtuele machine, zodat ik zo
+	min mogelijk aan die van de opleiding hoefde te veranderen.
+</p>
+<p>
+	Die keuze had een prijs. Verkeer ging nu door twee firewalls achter elkaar, en dat werd al snel
+	een prestatieprobleem. Later werd het merkbaar sneller. Ik vermoed dat er onderweg pakketten
+	verloren gingen, maar ik heb het nooit gemeten. Meer dan een vermoeden is het dus niet.
+</p>

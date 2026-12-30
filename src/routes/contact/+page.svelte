@@ -1,20 +1,12 @@
 <script lang="ts">
 	import { tick } from 'svelte';
 	import { enhance } from '$app/forms';
-	import { Icon, Seo } from '#lib';
+	import { Seo } from '#lib';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import { Input } from '#lib/components/ui/input/index.js';
+	import { Textarea } from '#lib/components/ui/textarea/index.js';
 	import * as m from '#lib/paraglide/messages.js';
-	import { fade, fly } from '#lib/transitions.ts';
 	import type { ActionData } from './$types';
-
-	type ContactMethod = {
-		icon: string;
-		title: string;
-		color: string;
-		value?: string;
-		getValue?: () => string;
-		href?: string | null;
-		clickHandler?: (event: Event) => void;
-	};
 
 	interface Props {
 		form?: ActionData;
@@ -60,426 +52,138 @@
 		form = undefined;
 	}
 
-	// Email obfuscation
-	const emailParts = ['contact', 'dkorver', 'nl'];
-	const getEmail = () => `${emailParts[0]}@${emailParts[1]}.${emailParts[2]}`;
-	const getObfuscatedEmail = () => `${emailParts[0]} [at] ${emailParts[1]} [dot] ${emailParts[2]}`;
-
-	let emailRevealed = $state(false);
-
-	function handleEmailClick(event: Event) {
-		event.preventDefault();
-		if (!emailRevealed) {
-			emailRevealed = true;
-			// Small delay to show the reveal animation, then open email client
-			setTimeout(() => {
-				window.location.href = `mailto:${getEmail()}`;
-			}, 500);
-		} else {
-			window.location.href = `mailto:${getEmail()}`;
-		}
-	}
-
-	const contactMethods: ContactMethod[] = [
-		{
-			icon: 'mdi:email',
-			title: m.contact_email(),
-			getValue: () => (emailRevealed ? getEmail() : getObfuscatedEmail()),
-			href: `mailto:${getEmail()}`,
-			color: 'from-error-500 to-error-600',
-			clickHandler: handleEmailClick
-		},
-		{
-			icon: 'mdi:map-marker',
-			title: m.contact_location(),
-			value: m.home_location(),
-			href: null,
-			color: 'from-success-500 to-success-600'
-		},
-		{
-			icon: 'mdi:clock-outline',
-			title: m.contact_response_time(),
-			value: m.contact_response_time_value(),
-			href: null,
-			color: 'from-primary-500 to-primary-600'
-		}
-	];
-
-	const socialLinks = [
-		{
-			platform: m.contact_social_linkedin(),
-			href: 'https://www.linkedin.com/in/dkorver/',
-			icon: 'mdi:linkedin',
-			color: 'hover:bg-primary-600',
-			description: m.contact_social_connect()
-		},
-		{
-			platform: m.contact_social_github(),
-			href: 'https://github.com/damianko135',
-			icon: 'mdi:github',
-			color: 'hover:bg-surface-900',
-			description: m.contact_social_github_desc()
-		}
+	const contactLinks = [
+		{ name: 'contact@dkorver.nl', href: 'mailto:contact@dkorver.nl' },
+		{ name: 'LinkedIn', href: 'https://www.linkedin.com/in/dkorver/' },
+		{ name: 'GitHub', href: 'https://github.com/Damianko135' }
 	];
 </script>
 
 <Seo title={m.contact_title()} description={m.contact_meta_description()} />
 
-<div class="relative overflow-hidden" in:fade>
-	<!-- Hero Section -->
-	<section class="relative px-4 py-20">
-		<!-- Background Pattern -->
-		<div class="absolute inset-0 opacity-5">
-			<div class="bg-grid-pattern absolute inset-0"></div>
-		</div>
+<div class="mx-auto max-w-5xl px-5 pt-14 pb-24 md:pt-20">
+	<h1 class="text-4xl font-semibold tracking-[-0.03em] md:text-5xl">{m.contact_heading()}</h1>
+	<p class="text-muted-foreground mt-4 max-w-[58ch] text-lg">{m.contact_intro()}</p>
 
-		<div class="relative container mx-auto max-w-4xl text-center">
-			<div class="space-y-8" in:fly={{ y: 30, duration: 800, delay: 200 }}>
-				<div
-					class="from-primary-500/12 to-secondary-500/12 border-primary-500/20 inline-flex items-center rounded-full border bg-linear-to-r px-6 py-3 backdrop-blur-sm"
+	<div class="mt-12 grid gap-16 md:grid-cols-[1fr_16rem]">
+		<section>
+			<h2 class="text-2xl font-semibold tracking-tight">{m.contact_form_send_message()}</h2>
+			<p id={contactFormStatusId} class="sr-only" aria-live="polite" aria-atomic="true">
+				{statusMessage}
+			</p>
+			{#if showSuccessMessage}
+				<p class="mt-5 text-lg">{m.contact_form_success()}</p>
+				<Button variant="outline" size="lg" class="mt-5 px-4" onclick={resetForm}>
+					{m.contact_form_send_another()}
+				</Button>
+			{:else}
+				<form
+					method="POST"
+					use:enhance={() => {
+						isSubmitting = true;
+						networkError = false;
+						return async ({ result, update }) => {
+							// Keep the page and the typed message when the request itself fails
+							if (result.type === 'error') networkError = true;
+							else await update();
+							isSubmitting = false;
+							if (errorMessage) await showError();
+						};
+					}}
+					class="mt-5 flex flex-col gap-6"
 				>
-					<Icon icon="mdi:send" class="text-primary-600 mr-2" />
-					<span class="type-kicker text-surface-700 dark:text-surface-300">
-						{m.nav_contact()}
-					</span>
-				</div>
-
-				<h1 class="type-display">
-					<span
-						class="from-primary-600 via-secondary-600 to-tertiary-600 dark:from-primary-300 dark:via-secondary-300 dark:to-tertiary-300 block bg-linear-to-r bg-clip-text text-transparent"
-					>
-						{m.contact_heading()}
-					</span>
-				</h1>
-
-				<p class="type-lead text-surface-600 dark:text-surface-300 mx-auto max-w-3xl">
-					{m.contact_intro()}
-				</p>
-			</div>
-		</div>
-	</section>
-
-	<!-- Contact Methods -->
-	<section class="px-4 py-12">
-		<div class="container mx-auto max-w-4xl">
-			<div class="mb-16 grid grid-cols-1 gap-6 md:grid-cols-3">
-				{#each contactMethods as method, i (method.title)}
-					<div
-						class="group dark:bg-surface-800/60 border-surface-200/50 dark:border-surface-700/50 rounded-2xl border bg-white/60 p-6 text-center shadow-lg backdrop-blur-sm hover:scale-105 hover:shadow-xl"
-						in:fly={{ y: 30, duration: 600, delay: 100 + i * 100 }}
-					>
+					{#if errorMessage}
 						<div
-							class="mx-auto mb-4 h-16 w-16 bg-linear-to-r {method.color} flex items-center justify-center rounded-2xl shadow-lg transition-transform duration-300 group-hover:scale-110"
+							bind:this={errorBox}
+							tabindex="-1"
+							id={contactFormErrorId}
+							role="alert"
+							class="border-destructive text-destructive rounded-md border p-4 font-medium"
 						>
-							<Icon icon={method.icon} class="text-2xl text-white" />
+							{errorMessage}
 						</div>
-						<h2 class="text-surface-900 dark:text-surface-50 mb-2 text-lg font-bold">
-							{method.title}
-						</h2>
-						{#if method.clickHandler}
-							<button
-								onclick={method.clickHandler}
-								class="text-surface-600 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 cursor-pointer underline-offset-2 transition-colors duration-200 hover:underline"
-							>
-								{method.getValue ? method.getValue() : method.value}
-								{#if method.title === m.contact_email() && !emailRevealed}
-									<span class="ml-1 block text-xs">{m.contact_email_click_to_reveal()}</span>
-								{/if}
-							</button>
-						{:else if method.href}
-							<a
-								href={method.href}
-								class="text-surface-600 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors duration-200"
-							>
-								{method.getValue ? method.getValue() : method.value}
-							</a>
-						{:else}
-							<p class="text-surface-600 dark:text-surface-300">
-								{method.getValue ? method.getValue() : method.value}
-							</p>
-						{/if}
+					{/if}
+
+					<div class="flex flex-col gap-2">
+						<label for="name" class="font-medium">{m.contact_form_name()}</label>
+						<Input
+							id="name"
+							name="name"
+							type="text"
+							class="h-11 md:text-base"
+							value={form?.name ?? ''}
+							autocomplete="name"
+							minlength={2}
+							maxlength={100}
+							required
+							disabled={isSubmitting}
+							aria-invalid={invalidField === 'name' || undefined}
+							aria-describedby={errorMessage ? `${nameHintId} ${contactFormErrorId}` : nameHintId}
+						/>
+						<p id={nameHintId} class="text-muted-foreground text-sm">
+							{m.contact_form_name_hint()}
+						</p>
 					</div>
+
+					<div class="flex flex-col gap-2">
+						<label for="email" class="font-medium">{m.contact_form_email()}</label>
+						<Input
+							id="email"
+							name="email"
+							type="email"
+							class="h-11 md:text-base"
+							value={form?.email ?? ''}
+							autocomplete="email"
+							inputmode="email"
+							maxlength={254}
+							spellcheck="false"
+							required
+							disabled={isSubmitting}
+							aria-invalid={invalidField === 'email' || undefined}
+							aria-describedby={errorMessage ? contactFormErrorId : undefined}
+						/>
+					</div>
+
+					<div class="flex flex-col gap-2">
+						<label for="message" class="font-medium">{m.contact_form_message()}</label>
+						<Textarea
+							id="message"
+							name="message"
+							class="min-h-40 md:text-base"
+							value={form?.message ?? ''}
+							minlength={10}
+							maxlength={5000}
+							required
+							disabled={isSubmitting}
+							aria-invalid={invalidField === 'message' || undefined}
+							aria-describedby={errorMessage
+								? `${messageHintId} ${contactFormErrorId}`
+								: messageHintId}
+						/>
+						<p id={messageHintId} class="text-muted-foreground text-sm">
+							{m.contact_form_message_hint()}
+						</p>
+					</div>
+
+					<Button type="submit" size="lg" class="self-start px-5" disabled={isSubmitting}>
+						{isSubmitting ? m.contact_form_sending() : m.contact_form_submit()}
+					</Button>
+				</form>
+			{/if}
+		</section>
+
+		<section>
+			<h2 class="text-2xl font-semibold tracking-tight">{m.contact_direct_heading()}</h2>
+			<ul class="mt-5 flex flex-col gap-3">
+				{#each contactLinks as link (link.href)}
+					<li>
+						<a class="text-primary font-medium underline underline-offset-4" href={link.href}>
+							{link.name}
+						</a>
+					</li>
 				{/each}
-			</div>
-		</div>
-	</section>
-
-	<!-- Main Content -->
-	<section class="px-4 py-12">
-		<div class="container mx-auto max-w-6xl">
-			<div class="grid grid-cols-1 gap-12 lg:grid-cols-2">
-				<!-- Contact Form -->
-				<div class="space-y-8" in:fly={{ x: -30, duration: 600, delay: 300 }}>
-					<div
-						class="dark:bg-surface-800/60 border-surface-200/50 dark:border-surface-700/50 h-full rounded-2xl border bg-white/60 p-8 shadow-lg backdrop-blur-sm"
-					>
-						<div class="mb-8">
-							<h2 class="type-title text-surface-900 dark:text-surface-50 mb-2">
-								{m.contact_form_send_message()}
-							</h2>
-							<div
-								class="from-primary-500 to-secondary-500 h-1 w-16 rounded-full bg-linear-to-r"
-							></div>
-						</div>
-
-						{#if showSuccessMessage}
-							<div class="space-y-4 py-8 text-center" in:fly={{ y: 20, duration: 400 }}>
-								<p id={contactFormStatusId} class="sr-only" aria-live="polite" aria-atomic="true">
-									{statusMessage}
-								</p>
-								<div
-									class="bg-success-500 mx-auto flex h-16 w-16 items-center justify-center rounded-full"
-								>
-									<Icon icon="mdi:check" class="text-2xl text-white" />
-								</div>
-								<h3 class="type-title text-surface-900 dark:text-surface-50">
-									{m.contact_form_success()}
-								</h3>
-								<p class="text-surface-600 dark:text-surface-300 text-lg">
-									{m.contact_success_detail()}
-								</p>
-								<button
-									onclick={resetForm}
-									type="button"
-									class="from-primary-500 to-secondary-500 mt-4 rounded-xl bg-linear-to-r px-6 py-2 font-semibold text-white shadow-lg hover:scale-105"
-								>
-									{m.contact_form_send_another()}
-								</button>
-							</div>
-						{:else}
-							<form
-								method="POST"
-								use:enhance={() => {
-									isSubmitting = true;
-									networkError = false;
-									return async ({ result, update }) => {
-										// Keep the page and the typed message when the request itself fails
-										if (result.type === 'error') networkError = true;
-										else await update();
-										isSubmitting = false;
-										if (errorMessage) await showError();
-									};
-								}}
-								class="space-y-6"
-							>
-								<p id={contactFormStatusId} class="sr-only" aria-live="polite" aria-atomic="true">
-									{statusMessage}
-								</p>
-								{#if errorMessage}
-									<div
-										bind:this={errorBox}
-										tabindex="-1"
-										id={contactFormErrorId}
-										role="alert"
-										class="bg-error-50 dark:bg-error-900/20 border-error-200 dark:border-error-800 rounded-xl border p-4"
-										in:fly={{ y: -10, duration: 300 }}
-									>
-										<div class="flex items-start">
-											<Icon
-												icon="mdi:alert-circle"
-												class="text-error-600 dark:text-error-400 mt-0.5 mr-3"
-											/>
-											<p class="text-error-700 dark:text-error-300 text-sm font-medium">
-												{errorMessage}
-											</p>
-										</div>
-									</div>
-								{/if}
-
-								<div class="space-y-4">
-									<div>
-										<label
-											for="name"
-											class="text-surface-700 dark:text-surface-300 mb-2 block text-sm font-semibold"
-										>
-											{m.contact_form_name()} *
-										</label>
-										<input
-											id="name"
-											name="name"
-											aria-invalid={invalidField === 'name' || undefined}
-											type="text"
-											value={form?.name ?? ''}
-											autocomplete="name"
-											minlength="2"
-											maxlength="100"
-											required
-											disabled={isSubmitting}
-											aria-describedby={errorMessage
-												? `${nameHintId} ${contactFormErrorId}`
-												: nameHintId}
-											class="dark:bg-surface-900/50 border-surface-300 dark:border-surface-600 focus:ring-primary-500 w-full rounded-xl border bg-white/50 px-4 py-3 focus:border-transparent focus:ring-2 disabled:opacity-50"
-											placeholder={m.contact_form_name_placeholder()}
-										/>
-										<p id={nameHintId} class="text-surface-500 dark:text-surface-300 mt-2 text-xs">
-											{m.contact_form_name_hint()}
-										</p>
-									</div>
-
-									<div>
-										<label
-											for="email"
-											class="text-surface-700 dark:text-surface-300 mb-2 block text-sm font-semibold"
-										>
-											{m.contact_form_email()} *
-										</label>
-										<input
-											id="email"
-											name="email"
-											aria-invalid={invalidField === 'email' || undefined}
-											type="email"
-											value={form?.email ?? ''}
-											autocomplete="email"
-											inputmode="email"
-											maxlength="254"
-											spellcheck="false"
-											required
-											disabled={isSubmitting}
-											aria-describedby={errorMessage ? contactFormErrorId : undefined}
-											class="dark:bg-surface-900/50 border-surface-300 dark:border-surface-600 focus:ring-primary-500 w-full rounded-xl border bg-white/50 px-4 py-3 focus:border-transparent focus:ring-2 disabled:opacity-50"
-											placeholder={m.contact_form_email_placeholder()}
-										/>
-									</div>
-
-									<div>
-										<label
-											for="message"
-											class="text-surface-700 dark:text-surface-300 mb-2 block text-sm font-semibold"
-										>
-											{m.contact_form_message()} *
-										</label>
-										<textarea
-											id="message"
-											name="message"
-											aria-invalid={invalidField === 'message' || undefined}
-											value={form?.message ?? ''}
-											required
-											disabled={isSubmitting}
-											minlength="10"
-											maxlength="5000"
-											rows="5"
-											aria-describedby={errorMessage
-												? `${messageHintId} ${contactFormErrorId}`
-												: messageHintId}
-											class="dark:bg-surface-900/50 border-surface-300 dark:border-surface-600 focus:ring-primary-500 mb-4 w-full resize-none rounded-xl border bg-white/50 px-4 py-3 focus:border-transparent focus:ring-2 disabled:opacity-50"
-											placeholder={m.contact_form_message_placeholder()}></textarea>
-										<p
-											id={messageHintId}
-											class="text-surface-500 dark:text-surface-300 -mt-2 text-xs"
-										>
-											{m.contact_form_message_hint()}
-										</p>
-									</div>
-								</div>
-
-								<button
-									type="submit"
-									disabled={isSubmitting}
-									class="group from-primary-500 to-secondary-500 flex w-full transform items-center justify-center rounded-xl bg-linear-to-r px-8 py-4 font-semibold text-white shadow-lg hover:scale-105 hover:shadow-xl disabled:transform-none disabled:cursor-not-allowed disabled:opacity-50"
-								>
-									{#if isSubmitting}
-										<svg
-											class="mr-3 -ml-1 h-5 w-5 animate-spin text-white"
-											xmlns="http://www.w3.org/2000/svg"
-											fill="none"
-											viewBox="0 0 24 24"
-										>
-											<circle
-												class="opacity-25"
-												cx="12"
-												cy="12"
-												r="10"
-												stroke="currentColor"
-												stroke-width="4"
-											></circle>
-											<path
-												class="opacity-75"
-												fill="currentColor"
-												d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-											></path>
-										</svg>
-										{m.contact_form_sending()}
-									{:else}
-										<Icon
-											icon="mdi:send"
-											class="mr-2 transition-transform duration-200 group-hover:translate-x-1"
-										/>
-										{m.contact_form_submit()}
-									{/if}
-								</button>
-							</form>
-						{/if}
-					</div>
-				</div>
-
-				<!-- Social Links & Info -->
-				<div class="space-y-8" in:fly={{ x: 30, duration: 600, delay: 400 }}>
-					<!-- Social Media -->
-					<div
-						class="dark:bg-surface-800/60 border-surface-200/50 dark:border-surface-700/50 rounded-2xl border bg-white/60 p-8 shadow-lg backdrop-blur-sm"
-					>
-						<div class="mb-8">
-							<h3 class="text-surface-900 dark:text-surface-50 mb-2 text-2xl font-bold">
-								{m.contact_connect_with_me()}
-							</h3>
-							<div
-								class="from-primary-500 to-secondary-500 h-1 w-16 rounded-full bg-linear-to-r"
-							></div>
-						</div>
-
-						<div class="space-y-4">
-							{#each socialLinks as social, i (social.platform)}
-								<a
-									href={social.href}
-									target="_blank"
-									rel="noopener noreferrer"
-									class="group dark:bg-surface-900/50 flex items-center rounded-xl bg-white/50 p-4 hover:scale-105 hover:shadow-lg"
-									in:fly={{ x: 20, duration: 400, delay: 500 + i * 100 }}
-								>
-									<div
-										class="bg-surface-700 h-12 w-12 {social.color} mr-4 flex items-center justify-center rounded-lg"
-									>
-										<Icon icon={social.icon} class="text-white" />
-									</div>
-									<div class="flex-1">
-										<h4
-											class="text-surface-900 dark:text-surface-50 group-hover:text-primary-600 dark:group-hover:text-primary-400 font-semibold transition-colors duration-200"
-										>
-											{social.platform}
-										</h4>
-										<p class="text-surface-600 dark:text-surface-300 text-sm">
-											{social.description}
-										</p>
-									</div>
-									<Icon
-										icon="mdi:arrow-right"
-										class="text-surface-400 group-hover:text-primary-500 group-hover:translate-x-1"
-									/>
-								</a>
-							{/each}
-						</div>
-					</div>
-
-					<!-- Additional Info -->
-					<div
-						class="from-primary-500/10 to-secondary-500/10 border-primary-500/20 rounded-2xl border bg-linear-to-br p-8 shadow-lg backdrop-blur-sm"
-					>
-						<div class="space-y-3 text-center">
-							<div
-								class="from-primary-500 to-secondary-500 mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-linear-to-br"
-							>
-								<Icon icon="mdi:lightbulb" class="text-2xl text-white" />
-							</div>
-							<h4 class="text-surface-900 dark:text-surface-50 text-xl font-bold">
-								{m.contact_collaborate_heading()}
-							</h4>
-							<p class="text-surface-600 dark:text-surface-300 leading-relaxed">
-								{m.contact_collaborate_description()}
-							</p>
-						</div>
-					</div>
-				</div>
-			</div>
-		</div>
-	</section>
+			</ul>
+			<p class="text-muted-foreground mt-5">{m.contact_response_time_value()}</p>
+		</section>
+	</div>
 </div>

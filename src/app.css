@@ -4,9 +4,6 @@
 @import 'tailwindcss';
 @import '@fontsource-variable/schibsted-grotesk';
 @import '@fontsource-variable/commit-mono';
-/* Only for the colours of pages that still use the old design; remove with the last one */
-@import '@skeletonlabs/skeleton';
-@import '@skeletonlabs/skeleton/themes/cerberus';
 @custom-variant dark (&:where([data-mode="dark"], [data-mode="dark"] *));
 
 /* =========================
@@ -72,20 +69,6 @@
 	--radius-md: 0.25rem;
 }
 
-:root {
-	--grid-pattern-size: calc(var(--spacing, 0.25rem) * 5);
-	--icon-size-2xl: calc(var(--spacing, 0.25rem) * 6);
-	--icon-size-3xl: calc(var(--spacing, 0.25rem) * 7.5);
-	--icon-size-4xl: calc(var(--spacing, 0.25rem) * 9);
-	--text-kicker: 0.875rem;
-	--text-body: 1rem;
-	--text-body-lg: 1.125rem;
-	--text-lead: 1.25rem;
-	--text-title: 1.5rem;
-	--text-section: clamp(1.875rem, 1.5rem + 1.4vw, 2.25rem);
-	--text-display: clamp(2.25rem, 1.65rem + 3.1vw, 4.5rem);
-}
-
 @layer base {
 	html {
 		font-kerning: normal;
@@ -109,138 +92,8 @@
 
 	body {
 		font-family: var(--font-sans);
-		font-size: var(--text-body);
+		font-size: 1rem;
 		line-height: 1.6;
-	}
-}
-
-@layer utilities {
-	.type-kicker {
-		font-size: var(--text-kicker);
-		font-weight: 600;
-		letter-spacing: 0.01em;
-		line-height: 1.4;
-	}
-
-	.type-display {
-		font-size: var(--text-display);
-		font-weight: 700;
-		letter-spacing: -0.015em;
-		line-height: 1.12;
-		text-wrap: balance;
-	}
-
-	/* Room for descenders: bg-clip-text cuts off everything outside the line box */
-	.type-display .bg-clip-text {
-		padding-bottom: 0.15em;
-	}
-
-	.type-section-title {
-		font-size: var(--text-section);
-		font-weight: 700;
-		letter-spacing: -0.01em;
-		line-height: 1.2;
-		text-wrap: balance;
-	}
-
-	.type-title {
-		font-size: var(--text-title);
-		font-weight: 700;
-		line-height: 1.28;
-	}
-
-	.type-lead {
-		font-size: var(--text-lead);
-		font-weight: 400;
-		line-height: 1.65;
-		max-width: 65ch;
-		text-wrap: pretty;
-	}
-
-	.type-body-lg {
-		font-size: var(--text-body-lg);
-		line-height: 1.65;
-		max-width: 65ch;
-		text-wrap: pretty;
-	}
-}
-
-/* =========================
-  GLOBAL & UTILITY CLASSES
-  ========================= */
-
-/* Grid background pattern */
-.bg-grid-pattern {
-	background-image:
-		linear-gradient(rgba(var(--color-primary-500) / 0.07) 1px, transparent 1px),
-		linear-gradient(90deg, rgba(var(--color-primary-500) / 0.07) 1px, transparent 1px);
-	background-size: var(--grid-pattern-size) var(--grid-pattern-size);
-	contain: paint;
-}
-
-/* Animation delay utilities */
-.delay-2s {
-	animation-delay: 2s !important;
-}
-
-/* Overflow-safe text utility for translated or user-generated strings */
-.text-wrap-safe {
-	overflow-wrap: anywhere;
-	word-break: break-word;
-	hyphens: auto;
-}
-
-/* =========================
-  ICON ALIGNMENT & SIZING
-  ========================= */
-.iconify {
-	display: inline-block;
-	vertical-align: middle;
-	line-height: 1;
-}
-.iconify.text-2xl {
-	width: var(--icon-size-2xl);
-	height: var(--icon-size-2xl);
-}
-.iconify.text-3xl {
-	width: var(--icon-size-3xl);
-	height: var(--icon-size-3xl);
-}
-.iconify.text-4xl {
-	width: var(--icon-size-4xl);
-	height: var(--icon-size-4xl);
-}
-
-/* =========================
-  ANIMATION SYSTEM
-  ========================= */
-@layer utilities {
-	@keyframes expand-delayed {
-		0%,
-		50% {
-			transform: scaleX(0.55);
-			opacity: 0.55;
-		}
-		100% {
-			transform: scaleX(1);
-			opacity: 1;
-		}
-	}
-	.animate-expand-delayed {
-		transform-origin: center;
-		animation: expand-delayed 1.5s cubic-bezier(0.4, 0, 0.2, 1) forwards;
-	}
-	.animate-expand-on-scroll {
-		transform-origin: center;
-		transform: scaleX(0.55);
-		opacity: 0.55;
-		transition:
-			transform 0.8s cubic-bezier(0.4, 0, 0.2, 1),
-			opacity 0.8s ease-out;
-	}
-	.animate-expand-on-scroll.visible {
-		transform: scaleX(1);
-		opacity: 1;
 	}
 }
 
@@ -367,18 +220,6 @@
 	*,
 	*::before,
 	*::after {
-		animation-duration: 0.01ms !important;
-		animation-iteration-count: 1 !important;
 		transition-duration: 0.01ms !important;
-		scroll-behavior: auto !important;
-	}
-
-	.animate-expand-delayed,
-	.animate-expand-on-scroll,
-	.animate-expand-on-scroll.visible {
-		animation: none !important;
-		transform: none !important;
-		opacity: 1 !important;
-		transition: none !important;
 	}
 }
