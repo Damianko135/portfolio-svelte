@@ -38,3 +38,6 @@ vite.config.ts.timestamp-*
 # Paraglide
 src/lib/paraglide
 *.md
+!/README.md
+!/AGENTS.md
+!/CLAUDE.md
