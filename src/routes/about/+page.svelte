@@ -1,328 +1,132 @@
 <script lang="ts">
-	import { Icon, SectionDivider, Seo } from '#lib';
+	import { Seo } from '#lib';
+	import GitTree, { type Branch, type Commit } from '#lib/GitTree.svelte';
+	import { newTab } from '#lib/utils.js';
 	import * as m from '#lib/paraglide/messages.js';
-	import { fade, fly } from '#lib/transitions.ts';
+	import { localizeHref } from '#lib/paraglide/runtime.js';
 
-	const skills = [
-		{ name: m.about_skill_proxmox(), icon: 'simple-icons:proxmox', color: 'text-secondary-500' },
-		{ name: m.about_skill_vmware(), icon: 'simple-icons:vmware', color: 'text-primary-500' },
-		{ name: m.about_skill_hyperv(), icon: 'mdi:microsoft-windows', color: 'text-primary-600' },
+	const homelab = 'https://github.com/Damianko135/homelab';
+
+	const study = m.about_branch_study();
+	const internship = m.about_branch_internship();
+
+	const commits: Commit[] = [
 		{
-			name: m.about_skill_activedirectory(),
-			icon: 'mdi:folder-network',
-			color: 'text-tertiary-500'
+			branch: 'main',
+			period: m.about_tree_planned(),
+			title: m.about_tree_merge(),
+			text: m.about_tree_merge_desc(),
+			planned: true,
+			merges: study
 		},
-		{ name: m.about_skill_docker(), icon: 'mdi:docker', color: 'text-primary-400' },
-		{ name: m.about_skill_networking(), icon: 'mdi:network', color: 'text-success-500' },
-		{ name: m.about_skill_firewall(), icon: 'mdi:shield-check', color: 'text-error-500' },
-		{ name: m.about_skill_sveltekit(), icon: 'simple-icons:svelte', color: 'text-secondary-600' }
+		{
+			branch: internship,
+			period: m.about_tree_now(),
+			title: m.work_internship(),
+			text: m.about_tree_internship_desc()
+		},
+		{
+			branch: study,
+			period: m.about_tree_december(),
+			title: m.about_tree_talos(),
+			merges: 'git-platform',
+			link: { href: localizeHref('/blog/k3s-to-talos'), label: m.home_platform_post() }
+		},
+		{
+			branch: 'hephaistos',
+			period: '2026',
+			title: m.about_tree_hephaistos(),
+			link: { href: 'https://github.com/hephaistos-rs', label: m.about_on_github() }
+		},
+		{
+			branch: 'git-platform',
+			period: '2026',
+			title: m.about_tree_platform()
+		},
+		{
+			branch: 'gopteran',
+			period: '2025',
+			title: m.about_tree_gopteran(),
+			link: { href: 'https://gopteran.dev', label: 'gopteran.dev' }
+		},
+		{
+			branch: 'kamur',
+			period: '2025',
+			title: m.about_tree_kamur(),
+			link: { href: 'https://kamur.nl', label: 'kamur.nl' }
+		},
+		{
+			branch: 'tandem-it',
+			period: '2024',
+			title: m.about_tree_tandem(),
+			link: { href: 'https://www.tandem-it.nl', label: 'tandem-it.nl' }
+		},
+		{
+			branch: 'homelab',
+			period: '2024',
+			title: m.about_tree_homelab(),
+			link: { href: homelab, label: m.about_on_github() }
+		},
+		{
+			branch: study,
+			period: '2023',
+			title: m.about_tree_study()
+		},
+		{
+			branch: 'main',
+			period: '2022',
+			title: m.about_tree_start()
+		}
 	];
 
-	const interests = [
-		{ name: m.about_interest_pentest(), icon: 'mdi:bug', color: 'text-error-600' },
-		{ name: m.about_interest_redteam(), icon: 'mdi:sword-cross', color: 'text-error-500' },
-		{ name: m.about_interest_purpleteam(), icon: 'mdi:yin-yang', color: 'text-tertiary-500' }
+	// Oldest branches on the outside, so the lines do not cross
+	const branches: Branch[] = [
+		{ name: 'homelab', from: 'main', color: 'var(--branch-4)' },
+		{ name: 'kamur', from: 'main', color: 'var(--branch-6)' },
+		{ name: 'gopteran', from: 'main', color: 'var(--branch-7)' },
+		{ name: 'hephaistos', from: 'main', color: 'var(--branch-5)' },
+		{ name: 'main', color: 'var(--primary)' },
+		{ name: study, from: 'main', color: 'var(--branch-1)' },
+		{ name: internship, from: study, color: 'var(--foreground)' },
+		{ name: 'git-platform', from: study, color: 'var(--branch-3)' },
+		{ name: 'tandem-it', from: study, color: 'var(--branch-2)' }
 	];
-
-	const timeline = [
-		{
-			year: 2023,
-			endYear: 2027,
-			title: m.about_timeline_study(),
-			organization: m.about_timeline_study_org(),
-			description: m.about_timeline_study_desc(),
-			color: 'from-primary-500 to-tertiary-500'
-		},
-		{
-			year: 2024,
-			endYear: null, // Ongoing
-			title: m.about_timeline_homelab(),
-			organization: m.about_timeline_homelab_org(),
-			description: m.about_timeline_homelab_desc(),
-			color: 'from-success-500 to-primary-500'
-		},
-		{
-			year: 2022,
-			endYear: 2022,
-			title: m.about_timeline_security(),
-			organization: m.about_timeline_security_org(),
-			description: m.about_timeline_security_desc(),
-			color: 'from-tertiary-500 to-secondary-500'
-		}
-	].sort((a, b) => {
-		const currentYear = getCurrentTime();
-
-		// Check if items are current/ongoing or future
-		const aIsCurrent = a.endYear === null || a.endYear > currentYear;
-		const bIsCurrent = b.endYear === null || b.endYear > currentYear;
-
-		// Current/ongoing items always go first
-		if (aIsCurrent && !bIsCurrent) return -1;
-		if (!aIsCurrent && bIsCurrent) return 1;
-
-		// If both are current or both are past, sort by start year descending
-		return b.year - a.year;
-	});
-
-	function getCurrentTime() {
-		const now = new Date();
-		const year = now.getFullYear();
-		return year;
-	}
-
-	function getAge() {
-		const birthday = new Date(2003, 0, 26); // January 26, 2003
-		const today = new Date();
-		let age = today.getFullYear() - birthday.getFullYear();
-		const monthDiff = today.getMonth() - birthday.getMonth();
-		if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birthday.getDate())) {
-			age--;
-		}
-		return age;
-	}
 </script>
 
 <Seo title={m.about_title()} description={m.about_meta_description()} type="profile" />
 
-<div class="relative overflow-hidden" in:fade>
-	<!-- Hero Section -->
-	<section class="relative px-4 py-20">
-		<!-- Background Pattern -->
-		<div class="absolute inset-0 opacity-5">
-			<div class="bg-grid-pattern absolute inset-0"></div>
-		</div>
-
-		<div class="relative container mx-auto max-w-4xl text-center">
-			<div class="space-y-8" in:fly={{ y: 30, duration: 800, delay: 200 }}>
-				<div
-					class="from-primary-500/12 to-secondary-500/12 border-primary-500/20 inline-flex items-center rounded-full border bg-linear-to-r px-6 py-3 backdrop-blur-sm"
-				>
-					<span class="type-kicker text-surface-700 dark:text-surface-300">
-						{m.about_story()}
-					</span>
-				</div>
-
-				<h1 class="type-display">
-					<span class="text-surface-900 dark:text-surface-50 block">{m.about_heading()}</span>
-					<span
-						class="from-primary-600 via-secondary-600 to-tertiary-600 dark:from-primary-300 dark:via-secondary-300 dark:to-tertiary-300 block bg-linear-to-r bg-clip-text text-transparent"
+<div class="mx-auto max-w-5xl px-5 pt-14 pb-24 md:pt-20">
+	<div class="grid items-center gap-10 md:grid-cols-[1fr_18rem] md:gap-16">
+		<div>
+			<h1 class="text-4xl font-semibold tracking-[-0.03em] md:text-5xl">{m.about_heading()}</h1>
+			<div class="mt-8 flex max-w-[65ch] flex-col gap-5 text-lg">
+				<p>{m.about_story_p1()}</p>
+				<p>{m.about_story_p2()}</p>
+				<p>
+					{m.about_story_p3()}
+					<a
+						class="text-primary font-medium underline underline-offset-4"
+						href={homelab}
+						{...newTab(homelab)}
 					>
-						{m.about_intro()}
-					</span>
-				</h1>
-
-				<div class="flex flex-wrap justify-center gap-4 pt-4">
-					<div
-						class="dark:bg-surface-800/60 border-surface-200/50 dark:border-surface-700/50 flex items-center rounded-full border bg-white/60 px-4 py-2 backdrop-blur-sm"
-					>
-						<Icon icon="mdi:cake-variant" class="text-secondary-500 mr-2" />
-						<span class="type-kicker">{m.about_age_label({ age: getAge() })}</span>
-					</div>
-					<div
-						class="dark:bg-surface-800/60 border-surface-200/50 dark:border-surface-700/50 flex items-center rounded-full border bg-white/60 px-4 py-2 backdrop-blur-sm"
-					>
-						<Icon icon="mdi:map-marker" class="text-success-500 mr-2" />
-						<span class="type-kicker">{m.about_location_label()}</span>
-					</div>
-					<div
-						class="dark:bg-surface-800/60 border-surface-200/50 dark:border-surface-700/50 flex items-center rounded-full border bg-white/60 px-4 py-2 backdrop-blur-sm"
-					>
-						<Icon icon="mdi:school" class="text-primary-500 mr-2" />
-						<span class="type-kicker">{m.about_student_label()}</span>
-					</div>
-					<div
-						class="dark:bg-surface-800/60 border-surface-200/50 dark:border-surface-700/50 flex items-center rounded-full border bg-white/60 px-4 py-2 backdrop-blur-sm"
-					>
-						<Icon icon="mdi:heart" class="text-tertiary-500 mr-2" />
-						<span class="type-kicker">{m.about_enthusiast_label()}</span>
-					</div>
-				</div>
+						{m.about_homelab_link()}
+					</a>.
+				</p>
 			</div>
 		</div>
-	</section>
+		<img
+			src="/avatar.webp"
+			alt={m.about_portrait_alt()}
+			width="460"
+			height="460"
+			class="border-border w-48 rounded-lg border max-md:order-first md:w-full"
+		/>
+	</div>
 
-	<!-- About Story -->
-	<section
-		class="from-surface-50 to-surface-100 dark:from-surface-900 dark:to-surface-800 bg-linear-to-br px-4 py-20"
-	>
-		<div class="container mx-auto max-w-4xl">
-			<div class="grid grid-cols-1 items-center gap-12 lg:grid-cols-2">
-				<div class="space-y-6" in:fly={{ x: -30, duration: 600, delay: 300 }}>
-					<h2 class="type-section-title text-surface-900 dark:text-surface-50">
-						{m.about_section_title()}
-					</h2>
-					<div class="from-primary-500 to-secondary-500 h-1 w-16 rounded-full bg-linear-to-r"></div>
-					<div class="type-body-lg text-surface-600 dark:text-surface-300 space-y-4">
-						<p>
-							{m.about_story_p1()}
-						</p>
-						<p>
-							{m.about_story_p2()}
-						</p>
-						<p>
-							{m.about_story_p3()}
-						</p>
-					</div>
-				</div>
-
-				<div class="relative" in:fly={{ x: 30, duration: 600, delay: 400 }}>
-					<div
-						class="from-primary-500 to-secondary-500 relative rounded-2xl bg-linear-to-br p-8 text-white shadow-2xl"
-					>
-						<div class="relative space-y-4">
-							<h3 class="type-title">{m.about_current_focus()}</h3>
-							<ul class="space-y-3">
-								<li class="flex items-center">
-									<Icon icon="mdi:school" class="mr-3" />
-									<span>{m.about_focus_studies()}</span>
-								</li>
-								<li class="flex items-center">
-									<Icon icon="mdi:server" class="mr-3" />
-									<span>{m.about_focus_homelab()}</span>
-								</li>
-								<li class="flex items-center">
-									<Icon icon="mdi:code-tags" class="mr-3" />
-									<span>{m.about_focus_fullstack()}</span>
-								</li>
-								<li class="flex items-center">
-									<Icon icon="mdi:shield-check" class="mr-3" />
-									<span>{m.about_focus_research()}</span>
-								</li>
-							</ul>
-						</div>
-					</div>
-				</div>
-			</div>
-		</div>
-	</section>
-
-	<!-- Timeline -->
-	<section class="px-4 py-20">
-		<div class="container mx-auto max-w-4xl">
-			<div class="mb-16 text-center">
-				<h3 class="text-surface-900 dark:text-surface-50 mb-4 text-3xl font-bold md:text-4xl">
-					{m.about_my_journey()}
-				</h3>
-				<SectionDivider variant="delayed" />
-			</div>
-
-			<div class="relative">
-				<!-- Timeline Line -->
-				<div
-					class="from-primary-500 to-secondary-500 absolute top-0 bottom-0 left-4 w-0.5 transform bg-linear-to-b md:left-1/2 md:-translate-x-1/2"
-				></div>
-
-				<div class="space-y-12">
-					{#each timeline as item, i (item.year)}
-						<div
-							class="relative flex items-center {i % 2 === 0
-								? 'md:flex-row'
-								: 'md:flex-row-reverse'}"
-							in:fly={{ y: 30, duration: 600, delay: 200 + i * 100 }}
-						>
-							<!-- Timeline Dot -->
-							<div
-								class="absolute left-4 h-4 w-4 bg-linear-to-r md:left-1/2 {item.color} z-10 -translate-x-1/2 transform rounded-full shadow-lg"
-							></div>
-
-							<!-- Content -->
-							<div class="ml-12 md:ml-0 md:w-1/2 {i % 2 === 0 ? 'md:pr-12' : 'md:pl-12'}">
-								<div
-									class="dark:bg-surface-800/60 border-surface-200/50 dark:border-surface-700/50 rounded-2xl border bg-white/60 p-6 shadow-lg backdrop-blur-sm hover:shadow-xl"
-								>
-									<div class="space-y-3">
-										<div class="text-primary-600 dark:text-primary-300 text-sm font-medium">
-											{(() => {
-												const currentYear = getCurrentTime();
-												if (item.endYear === null) {
-													// Ongoing - show "year - present"
-													return `${item.year} - ${m.about_timeline_present()}`;
-												} else if (item.endYear > currentYear) {
-													// Future end date - show "year - present"
-													return `${item.year} - ${m.about_timeline_present()}`;
-												} else if (item.year === item.endYear) {
-													// Same year start and end - show just the year
-													return `${item.year}`;
-												} else {
-													// Past with different start/end - show range
-													return `${item.year} - ${item.endYear}`;
-												}
-											})()}
-										</div>
-										<h4 class="text-surface-900 dark:text-surface-50 text-xl font-bold">
-											{item.title}
-										</h4>
-										<div class="text-secondary-600 dark:text-secondary-300 text-sm font-medium">
-											{item.organization}
-										</div>
-										<p class="text-surface-600 dark:text-surface-300">{item.description}</p>
-									</div>
-								</div>
-							</div>
-						</div>
-					{/each}
-				</div>
-			</div>
-		</div>
-	</section>
-
-	<!-- Skills Section -->
-	<section
-		class="from-surface-50 to-surface-100 dark:from-surface-900 dark:to-surface-800 bg-linear-to-br px-4 py-20"
-	>
-		<div class="container mx-auto max-w-6xl">
-			<div class="mb-16 text-center">
-				<h3 class="text-surface-900 dark:text-surface-50 mb-4 text-3xl font-bold md:text-4xl">
-					{m.about_my_expertise()}
-				</h3>
-				<SectionDivider variant="on-scroll" />
-			</div>
-
-			<div class="grid grid-cols-2 gap-6 md:grid-cols-4">
-				{#each skills as skill, i (skill.name)}
-					<div
-						class="group dark:bg-surface-800/70 border-surface-200/50 dark:border-surface-700/50 rounded-xl border bg-white/70 p-6 text-center shadow-md backdrop-blur-sm hover:scale-105 hover:shadow-xl"
-						in:fly={{ y: 30, duration: 600, delay: 100 + i * 50 }}
-					>
-						<div
-							class="text-4xl {skill.color} mb-3 transition-transform duration-300 group-hover:scale-110"
-						>
-							<Icon icon={skill.icon} class="mx-auto text-4xl" />
-						</div>
-						<p class="text-surface-900 dark:text-surface-50 font-semibold">{skill.name}</p>
-					</div>
-				{/each}
-			</div>
-		</div>
-	</section>
-
-	<!-- Interests Section -->
-	<section class="px-4 py-20">
-		<div class="container mx-auto max-w-4xl">
-			<div class="mb-16 text-center">
-				<h3 class="text-surface-900 dark:text-surface-50 mb-4 text-3xl font-bold md:text-4xl">
-					{m.about_interested_in()}
-				</h3>
-				<SectionDivider variant="on-scroll" />
-			</div>
-
-			<div class="grid grid-cols-1 gap-8 md:grid-cols-3">
-				{#each interests as interest, i (interest.name)}
-					<div
-						class="group to-surface-50/60 dark:from-surface-800/60 dark:to-surface-700/60 border-surface-200/50 dark:border-surface-700/50 rounded-2xl border bg-linear-to-br from-white/60 p-8 text-center shadow-lg backdrop-blur-sm hover:scale-105 hover:shadow-2xl"
-						in:fly={{ y: 30, duration: 600, delay: 200 + i * 100 }}
-					>
-						<div
-							class="text-5xl {interest.color} mb-4 transition-transform duration-300 group-hover:scale-110"
-						>
-							<Icon icon={interest.icon} class="mx-auto text-5xl" />
-						</div>
-						<h4 class="text-surface-900 dark:text-surface-50 text-lg font-bold">
-							{interest.name}
-						</h4>
-					</div>
-				{/each}
-			</div>
-		</div>
+	<section class="mt-24">
+		<h2 class="mb-10 text-3xl font-semibold tracking-tight">
+			{m.about_my_journey()}
+		</h2>
+		<GitTree {branches} {commits} />
 	</section>
 </div>

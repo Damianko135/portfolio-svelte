@@ -1,13 +1,9 @@
 <!doctype html>
-<html
-	lang="%paraglide.lang%"
-	data-theme="cerberus"
-	data-mode="dark"
-	class="bg-surface-50 dark:bg-surface-600 text-surface-600 dark:text-surface-50 overscroll-none"
->
+<html lang="%paraglide.lang%" data-mode="dark" class="bg-background text-foreground">
 	<head>
 		<meta charset="utf-8" />
-		<link rel="icon" href="%sveltekit.assets%/favicon.svg" />
+		<link rel="icon" type="image/png" href="%sveltekit.assets%/favicon.png" />
+		<link rel="apple-touch-icon" href="%sveltekit.assets%/apple-touch-icon.png" />
 		<meta name="viewport" content="width=device-width" />
 		<script>
 			(() => {
@@ -19,7 +15,7 @@
 		%sveltekit.head%
 	</head>
 	<body
-		class="bg-surface-50 dark:bg-surface-600 text-surface-600 dark:text-surface-50 min-h-screen overscroll-none antialiased"
+		class="bg-background text-foreground min-h-screen antialiased"
 		data-sveltekit-preload-data="hover"
 	>
 		<div id="app-root" class="min-h-screen w-full">%sveltekit.body%</div>

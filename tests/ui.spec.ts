@@ -14,7 +14,7 @@ test('theme toggle switches and survives a reload', async ({ page }) => {
 	await page.goto(`${BASE}/`, { waitUntil: 'networkidle' });
 	const html = page.locator('html');
 	await expect(html).toHaveAttribute('data-mode', 'light');
-	const toggle = page.locator('header [data-part="control"]:visible');
+	const toggle = page.getByRole('button', { name: 'Donkere modus wisselen' });
 	expect((await toggle.boundingBox())?.width).toBeGreaterThan(30);
 	await toggle.click();
 	await expect(html).toHaveAttribute('data-mode', 'dark');
@@ -33,4 +33,79 @@ test('failed submit keeps the message and focuses the error', async ({ page }) =
 	await page.click('form button[type="submit"]');
 	await expect(page.locator('#contact-form-error')).toBeFocused();
 	await expect(page.locator('#message')).toHaveValue('Hello from Playwright tests.');
+});
+
+for (const [path, lang, other] of [
+	['/blog/k3s-to-talos', 'nl', 'English'],
+	['/en/blog/k3s-to-talos', 'en', 'Nederlands']
+] as const) {
+	test(`blog post in ${lang} has the drawing and switches language in place`, async ({ page }) => {
+		await page.goto(`${BASE}${path}`);
+		await expect(page.locator('html')).toHaveAttribute('lang', lang);
+		await expect(page.locator('figure svg:visible')).toHaveCount(1);
+		await page.getByRole('link', { name: other, exact: true }).click();
+		await expect(page.locator('html')).toHaveAttribute('lang', lang === 'nl' ? 'en' : 'nl');
+		await expect(page).toHaveURL(/\/blog\/k3s-to-talos$/);
+	});
+}
+
+for (const path of ['/', '/en', '/blog', '/blog/k3s-to-talos', '/projects', '/about', '/contact']) {
+	test(`${path} does not scroll sideways on a phone`, async ({ page }) => {
+		await page.setViewportSize({ width: 360, height: 740 });
+		await page.goto(`${BASE}${path}`);
+		const [content, screen] = await page.evaluate(() => [
+			document.documentElement.scrollWidth,
+			document.documentElement.clientWidth
+		]);
+		expect(content).toBeLessThanOrEqual(screen ?? 0);
+	});
+}
+
+for (const path of ['//example.com/x', '/en//example.com/x']) {
+	test(`language links stay on this site for ${path}`, async ({ page }) => {
+		await page.goto(`${BASE}${path}`);
+		const hosts = await page
+			.locator('header a[hreflang]')
+			.evaluateAll((links) => links.map((a) => (a as HTMLAnchorElement).host));
+		expect(hosts).toEqual([new URL(BASE).host, new URL(BASE).host]);
+	});
+}
+
+for (const path of ['/', '/projects', '/about', '/contact', '/blog/k3s-to-talos']) {
+	test(`${path} opens only links to other sites in a new tab`, async ({ page }) => {
+		await page.goto(`${BASE}${path}`);
+		const wrong = await page.locator('a[href]').evaluateAll((links) =>
+			(links as HTMLAnchorElement[])
+				.filter((a) => {
+					const external = a.protocol.startsWith('http') && a.host !== location.host;
+					return external !== (a.target === '_blank');
+				})
+				.map((a) => a.href)
+		);
+		expect(wrong).toEqual([]);
+	});
+}
+
+test('an error shows next to its field and goes away once corrected', async ({ page }) => {
+	await page.goto(`${BASE}/contact`, { waitUntil: 'networkidle' });
+	await page.fill('#name', 'Playwright Tester');
+	// Accepted by the browser, rejected by the server, so nothing is sent
+	await page.fill('#email', 'test@example');
+	await page.fill('#message', 'Hello from Playwright tests.');
+	await page.click('form button[type="submit"]');
+	await expect(page.locator('#email-error')).toBeVisible();
+	await expect(page.locator('#email')).toBeFocused();
+	await page.fill('#email', 'test@example.com');
+	await expect(page.locator('#email-error')).toHaveCount(0);
+	await expect(page.locator('#message')).toHaveValue('Hello from Playwright tests.');
+});
+
+test('the first Tab offers a link past the menu', async ({ page }) => {
+	await page.goto(`${BASE}/`);
+	await page.keyboard.press('Tab');
+	const skip = page.locator('a[href="#main"]');
+	await expect(skip).toBeFocused();
+	await expect(skip).toBeInViewport();
+	await page.keyboard.press('Enter');
+	await expect(page.locator('main')).toBeFocused();
 });

@@ -1,285 +1,142 @@
 <script lang="ts">
-	import { Icon, SectionDivider, Seo } from '#lib';
+	import ArrowDownIcon from '@lucide/svelte/icons/arrow-down';
+	import ArrowRightIcon from '@lucide/svelte/icons/arrow-right';
+	import { Seo } from '#lib';
+	import NetworkDiagram from '#lib/NetworkDiagram.svelte';
+	import WorkItem from '#lib/WorkItem.svelte';
+	import { work } from '#lib/work.ts';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import { newTab } from '#lib/utils.js';
 	import * as m from '#lib/paraglide/messages.js';
 	import { localizeHref } from '#lib/paraglide/runtime.js';
-	import type { AboutItem, Interest } from '#lib/types.ts';
-	import { fly } from '#lib/transitions.ts';
 
-	// Arrays for lists with proper typing (these don't need to be reactive)
-	const aboutItems: AboutItem[] = [
-		{
-			icon: 'mdi:map-marker',
-			text: m.home_location(),
-			subText: m.home_location_desc(),
-			color: 'text-success-500'
-		},
+	const post = localizeHref('/blog/k3s-to-talos');
+	const platformCode = 'https://github.com/Damianko135/gitea-k3s';
 
-		{
-			icon: 'mdi:school',
-			text: m.home_education(),
-			subText: m.home_education_desc(),
-			color: 'text-primary-500'
-		},
-		{
-			icon: 'mdi:server-security',
-			text: m.home_focus(),
-			subText: m.home_focus_desc(),
-			color: 'text-error-500'
-		}
-	];
-
-	const interests: Interest[] = [
-		{ icon: 'mdi:shield-check', text: m.home_skill_security(), color: 'text-error-500' },
-		{ icon: 'mdi:cloud', text: m.home_skill_cloud(), color: 'text-primary-500' },
-		{ icon: 'mdi:network', text: m.home_skill_networking(), color: 'text-success-500' },
-		{ icon: 'mdi:firewall', text: m.home_skill_firewalls(), color: 'text-secondary-500' },
-		{ icon: 'mdi:terminal', text: m.home_skill_command(), color: 'text-surface-500' },
-		{ icon: 'mdi:linux', text: m.home_skill_linux(), color: 'text-warning-500' },
-		{ icon: 'mdi:microsoft-windows', text: m.home_skill_windows(), color: 'text-primary-600' }
-	];
+	const otherWork = [work.lemnos(), work.internship(), work.tandem()];
 
 	const skills = [
-		{ icon: 'simple-icons:go', name: 'Golang', color: 'text-primary-500' },
-		{ icon: 'mdi:language-javascript', name: 'JavaScript', color: 'text-warning-500' },
-		{ icon: 'mdi:docker', name: 'Docker', color: 'text-primary-500' },
-		{ icon: 'mdi:linux', name: 'Linux', color: 'text-warning-500' }
+		{
+			what: m.home_skills_k8s(),
+			tools: 'K3s, Talos Linux, Argo CD, Helm, Kustomize'
+		},
+		{
+			what: m.home_skills_iac(),
+			tools: 'OpenTofu, Ansible, Proxmox'
+		},
+		{
+			what: m.home_skills_net(),
+			tools: m.home_skills_net_tools()
+		},
+		{
+			what: m.home_skills_web(),
+			tools: 'SvelteKit, TypeScript, Go, Docker'
+		},
+		{ what: m.home_skills_software(), tools: 'Go, Rust' }
 	];
 </script>
 
 <Seo title={m.home_title()} description={m.home_meta_description()} />
 
-<div class="relative overflow-hidden">
-	<!-- Hero Section -->
+<div class="mx-auto max-w-5xl px-5">
+	<!-- Fills the screen below the header, so the drawing only shows after scrolling -->
 	<section
-		class="relative flex min-h-[85vh] items-center justify-center px-4 py-20 md:min-h-screen"
+		class="relative flex min-h-[calc(100svh-7.375rem)] flex-col justify-center py-24 md:min-h-[calc(100svh-4.8125rem)]"
 	>
-		<!-- Animated Background Elements -->
-		<div class="absolute inset-0 overflow-hidden">
-			<div
-				class="bg-primary-500 absolute -top-40 -right-40 h-80 w-80 rounded-full opacity-12 mix-blend-multiply blur-lg motion-safe:animate-pulse"
-			></div>
-			<div
-				class="bg-secondary-500 delay-2s absolute -bottom-40 -left-40 h-80 w-80 rounded-full opacity-12 mix-blend-multiply blur-lg motion-safe:animate-pulse"
-			></div>
+		<h1
+			class="max-w-[19ch] text-4xl leading-[1.08] font-semibold tracking-[-0.03em] text-balance md:text-7xl"
+		>
+			{m.home_hero_title()}
+		</h1>
+		<p class="text-muted-foreground mt-6 max-w-[58ch] text-lg text-pretty">
+			{m.home_hero_subtitle()}
+		</p>
+		<div class="mt-8 flex flex-wrap gap-3">
+			<Button href={post} size="lg" class="px-4">
+				{m.home_cta_primary()}
+				<ArrowRightIcon data-icon="inline-end" />
+			</Button>
+			<Button href={localizeHref('/contact')} size="lg" variant="outline" class="px-4">
+				{m.home_cta_secondary()}
+			</Button>
 		</div>
+		<Button
+			href="#platform"
+			variant="ghost"
+			size="icon-lg"
+			class="absolute bottom-6 left-1/2 -translate-x-1/2"
+			aria-label={m.home_scroll()}
+		>
+			<ArrowDownIcon />
+		</Button>
+	</section>
+</div>
 
-		<div class="relative z-10 mx-auto max-w-4xl space-y-8 text-center">
-			<div class="space-y-6" in:fly={{ y: 30, duration: 800, delay: 300 }}>
-				<div
-					class="from-primary-500/12 to-secondary-500/12 border-primary-500/20 inline-flex items-center rounded-full border bg-linear-to-r px-4 py-2 backdrop-blur-sm"
+<div id="platform" class="bg-muted border-border border-y">
+	<div class="mx-auto max-w-5xl px-5 py-14 md:py-16">
+		<figure>
+			<NetworkDiagram />
+			<figcaption class="text-muted-foreground mt-4 max-w-[65ch] text-sm">
+				{m.home_diagram_caption()}
+			</figcaption>
+		</figure>
+
+		<section class="mt-14 md:mt-16">
+			<h2 class="max-w-[24ch] text-3xl leading-tight font-semibold tracking-tight text-balance">
+				{m.home_platform_heading()}
+			</h2>
+			<p class="mt-4 max-w-[60ch] text-lg">{m.home_platform_text()}</p>
+			<p class="mt-6 flex flex-wrap gap-x-8 gap-y-3">
+				<a class="text-primary font-medium underline underline-offset-4" href={post}>
+					{m.home_platform_post()}
+				</a>
+				<a
+					class="text-primary font-medium underline underline-offset-4"
+					href={platformCode}
+					{...newTab(platformCode)}
 				>
-					<div class="bg-success-500 mr-3 h-2 w-2 rounded-full motion-safe:animate-pulse"></div>
-					<span class="type-kicker text-surface-700 dark:text-surface-300">
-						{m.home_available()}
-					</span>
-				</div>
+					{m.home_platform_code()}
+				</a>
+			</p>
+		</section>
+	</div>
+</div>
 
-				<h1 class="type-display">
-					<span class="text-surface-900 dark:text-surface-50 block">{m.home_hero_title()}</span>
-					<span
-						class="from-primary-600 via-secondary-600 to-tertiary-600 dark:from-primary-300 dark:via-secondary-300 dark:to-tertiary-300 block bg-linear-to-r bg-clip-text text-transparent"
-					>
-						Damian Korver
-					</span>
-				</h1>
-				<p class="type-lead text-surface-600 dark:text-surface-300 mx-auto max-w-3xl">
-					{m.home_hero_subtitle()}
-				</p>
-
-				<div class="flex flex-col items-center justify-center gap-4 pt-6 sm:flex-row">
-					<a
-						href={localizeHref('/projects')}
-						class="group from-primary-500 to-secondary-500 inline-flex transform items-center rounded-xl bg-linear-to-r px-8 py-4 font-semibold text-white shadow-lg hover:scale-105 hover:shadow-xl"
-					>
-						<span>{m.home_cta_primary()}</span>
-						<svg
-							class="ml-2 h-5 w-5 transition-transform group-hover:translate-x-1"
-							fill="none"
-							stroke="currentColor"
-							viewBox="0 0 24 24"
-						>
-							<path
-								stroke-linecap="round"
-								stroke-linejoin="round"
-								stroke-width="2"
-								d="M13 7l5 5m0 0l-5 5m5-5H6"
-							/>
-						</svg>
-					</a>
-					<a
-						href={localizeHref('/contact')}
-						class="border-primary-500 text-primary-600 dark:text-primary-300 hover:bg-primary-500 inline-flex items-center rounded-xl border-2 px-8 py-4 font-semibold hover:text-white"
-					>
-						{m.home_cta_secondary()}
-					</a>
-				</div>
-			</div>
-		</div>
+<div class="mx-auto max-w-5xl px-5">
+	<section class="mt-24">
+		<h2 class="text-2xl font-semibold tracking-tight">{m.home_work_heading()}</h2>
+		<ul class="divide-border border-border mt-5 divide-y border-y">
+			{#each otherWork as item (item.name)}<WorkItem {...item} />{/each}
+		</ul>
+		<p class="mt-5">
+			<a
+				class="text-primary font-medium underline underline-offset-4"
+				href={localizeHref('/projects')}
+			>
+				{m.home_work_all()}
+			</a>
+		</p>
 	</section>
 
-	<!-- About Cards -->
-	<section class="px-4 py-20">
-		<div class="container mx-auto max-w-6xl">
-			<div class="mb-16 text-center" in:fly={{ y: 30, duration: 600, delay: 100 }}>
-				<h2 class="type-section-title text-surface-900 dark:text-surface-50 mb-4">
-					{m.home_about_heading()}
-				</h2>
-				<SectionDivider variant="delayed" />
-			</div>
-
-			<div class="grid grid-cols-1 gap-8 md:grid-cols-3">
-				{#each aboutItems as item, i (item.text)}
-					<div
-						class="group dark:bg-surface-800/50 border-surface-200/50 dark:border-surface-700/50 relative rounded-2xl border bg-white/50 p-8 shadow-lg backdrop-blur-sm hover:scale-105 hover:shadow-2xl"
-						in:fly={{ y: 30, duration: 600, delay: 200 + i * 100 }}
-					>
-						<div
-							class="from-primary-500 to-secondary-500 absolute -top-4 -right-4 h-8 w-8 rounded-lg bg-linear-to-br opacity-20 transition-opacity group-hover:opacity-40"
-						></div>
-						<div class="space-y-4 text-center">
-							<div
-								class="from-surface-100 to-surface-200 dark:from-surface-700 dark:to-surface-600 mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-linear-to-br shadow-inner"
-							>
-								<Icon icon={item.icon} class="text-3xl {item.color}" />
-							</div>
-							<div class="space-y-2">
-								<h3 class="text-surface-900 dark:text-surface-50 text-lg font-bold">
-									{item.text}
-								</h3>
-								{#if item.subText}
-									<p class="text-surface-600 dark:text-surface-300 text-sm">{item.subText}</p>
-								{/if}
-							</div>
-						</div>
-					</div>
+	<section class="my-24">
+		<h2 id="skills" class="text-2xl font-semibold tracking-tight">{m.home_skills_heading()}</h2>
+		<table class="mt-5 w-full text-left max-md:block" aria-labelledby="skills">
+			<thead class="max-md:sr-only">
+				<tr class="border-border text-muted-foreground border-b text-sm">
+					<th class="py-2 pr-6 font-medium">{m.home_skills_what()}</th>
+					<th class="py-2 pr-6 font-medium">{m.home_skills_tools()}</th>
+				</tr>
+			</thead>
+			<tbody class="max-md:block">
+				{#each skills as skill (skill.what)}
+					<tr class="border-border border-b max-md:block max-md:py-4">
+						<th scope="row" class="py-3 pr-6 font-semibold max-md:block max-md:py-0">
+							{skill.what}
+						</th>
+						<td class="py-3 pr-6 max-md:block max-md:py-0">{skill.tools}</td>
+					</tr>
 				{/each}
-			</div>
-		</div>
-	</section>
-
-	<!-- Tech Stack -->
-	<section
-		class="from-surface-50 to-surface-100 dark:from-surface-900 dark:to-surface-800 bg-linear-to-br px-4 py-20"
-	>
-		<div class="container mx-auto max-w-6xl">
-			<div class="mb-16 text-center">
-				<h3 class="type-section-title text-surface-900 dark:text-surface-50 mb-4">
-					{m.home_tech_stack()}
-				</h3>
-				<SectionDivider variant="on-scroll" />
-			</div>
-
-			<div class="grid grid-cols-2 gap-6 sm:grid-cols-3 md:grid-cols-5">
-				{#each skills as skill, i (skill.name)}
-					<div
-						class="group dark:bg-surface-800/70 border-surface-200/50 dark:border-surface-700/50 rounded-xl border bg-white/70 p-6 text-center shadow-md backdrop-blur-sm hover:scale-110 hover:shadow-xl"
-						in:fly={{ y: 30, duration: 600, delay: 100 + i * 100 }}
-					>
-						<div
-							class="text-4xl {skill.color} mb-3 transition-transform duration-300 group-hover:scale-110"
-						>
-							<Icon icon={skill.icon} class="mx-auto text-4xl" />
-						</div>
-						<p class="text-surface-900 dark:text-surface-50 font-semibold">{skill.name}</p>
-					</div>
-				{/each}
-
-				<!-- SvelteKit card -->
-				<div
-					class="group dark:bg-surface-800/70 border-surface-200/50 dark:border-surface-700/50 rounded-xl border bg-white/70 p-6 text-center shadow-md backdrop-blur-sm hover:scale-110 hover:shadow-xl"
-					in:fly={{ y: 30, duration: 600, delay: 600 }}
-				>
-					<div
-						class="text-secondary-500 mb-3 text-4xl transition-transform duration-300 group-hover:scale-110"
-					>
-						<Icon icon="simple-icons:svelte" class="mx-auto text-4xl" />
-					</div>
-					<p class="text-surface-900 dark:text-surface-50 font-semibold">SvelteKit</p>
-				</div>
-			</div>
-		</div>
-	</section>
-
-	<!-- Interests Section -->
-	<section class="px-4 py-20">
-		<div class="container mx-auto max-w-6xl">
-			<div class="mb-16 text-center">
-				<h3 class="type-section-title text-surface-900 dark:text-surface-50 mb-4">
-					{m.home_interested_in()}
-				</h3>
-				<SectionDivider variant="on-scroll" />
-			</div>
-
-			<div class="grid grid-cols-2 gap-6 md:grid-cols-4">
-				{#each interests as interest, i (interest.text)}
-					<div
-						class="group to-surface-50/60 dark:from-surface-800/60 dark:to-surface-700/60 border-surface-200/50 dark:border-surface-700/50 rounded-xl border bg-linear-to-br from-white/60 p-6 text-center shadow-md backdrop-blur-sm hover:scale-105 hover:shadow-xl"
-						in:fly={{ y: 30, duration: 600, delay: 100 + i * 100 }}
-					>
-						<div
-							class="text-3xl {interest.color} mb-3 transition-transform duration-300 group-hover:scale-110"
-						>
-							<Icon icon={interest.icon} class="mx-auto text-3xl" />
-						</div>
-						<p class="text-surface-900 dark:text-surface-50 font-semibold">{interest.text}</p>
-					</div>
-				{/each}
-			</div>
-		</div>
-	</section>
-
-	<!-- Contact Section -->
-	<section
-		class="from-primary-50 to-secondary-50 dark:from-primary-900/20 dark:to-secondary-900/20 bg-linear-to-br px-4 py-20"
-	>
-		<div class="container mx-auto max-w-4xl text-center">
-			<div class="space-y-8">
-				<div>
-					<h3 class="type-section-title text-surface-900 dark:text-surface-50 mb-4">
-						{m.home_contact_heading()}
-					</h3>
-					<p class="type-body-lg text-surface-600 dark:text-surface-300 mx-auto max-w-2xl">
-						{m.home_contact_description()}
-					</p>
-				</div>
-
-				<div class="flex justify-center space-x-6">
-					<a
-						href="https://www.linkedin.com/in/dkorver/"
-						class="group bg-primary-600 hover:bg-primary-700 flex h-16 w-16 transform items-center justify-center rounded-2xl shadow-lg hover:scale-110 hover:shadow-2xl"
-						aria-label={m.ui_linkedin()}
-						target="_blank"
-						rel="noopener noreferrer"
-					>
-						<Icon
-							icon="mdi:linkedin"
-							class="text-2xl text-white transition-transform duration-300 group-hover:scale-110"
-						/>
-					</a>
-					<a
-						href="https://github.com/damianko135"
-						class="group bg-surface-800 hover:bg-surface-900 flex h-16 w-16 transform items-center justify-center rounded-2xl shadow-lg hover:scale-110 hover:shadow-2xl"
-						aria-label={m.ui_github()}
-						target="_blank"
-						rel="noopener noreferrer"
-					>
-						<Icon
-							icon="mdi:github"
-							class="text-2xl text-white transition-transform duration-300 group-hover:scale-110"
-						/>
-					</a>
-					<a
-						href="mailto:contact@dkorver.nl"
-						class="group bg-error-500 hover:bg-error-600 flex h-16 w-16 transform items-center justify-center rounded-2xl shadow-lg hover:scale-110 hover:shadow-2xl"
-						aria-label={m.ui_email()}
-					>
-						<Icon
-							icon="mdi:email"
-							class="text-2xl text-white transition-transform duration-300 group-hover:scale-110"
-						/>
-					</a>
-				</div>
-			</div>
-		</div>
+			</tbody>
+		</table>
 	</section>
 </div>

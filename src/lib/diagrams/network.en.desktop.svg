@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="7.5 0 945 804" class="nd-svg nd-en-desktop" width="100%" lang="en" role="img" aria-labelledby="nd-en-desktop-t nd-en-desktop-d">
+<title id="nd-en-desktop-t">Network drawing of the Git platform on K3s</title>
+<desc id="nd-en-desktop-d">A request arrives from the internet through the router 203.0.113.1 on public0, the second network card of every node, which has no IP address of its own. MetalLB answers ARP for 203.0.113.10 there. An nftables guard admits only tcp 80, 443 and 2222 and limited ICMP to that address. Traefik sends HTTPS through Anubis to Gitea; trusted networks skip Anubis, and SSH on 2222 goes straight to Gitea. Argo CD is reachable from private addresses only. Gitea uses PostgreSQL, Valkey and Garage. Replies return to the router through public0. Everything runs on one Proxmox host: three control planes with the kube-vip address 192.168.10.50 and five workers, connected to the internal network VLAN 10, 192.168.10.0/24.</desc>
+<path d="M8 160H952" class="nd-rail"/>
+<text x="952" y="150" class="nd-s nd-e">Public network, untagged</text>
+<rect x="8" y="204" width="944" height="536" class="nd-frame"/>
+<text x="940" y="226" class="nd-s nd-e">Proxmox host pve</text>
+<rect x="20" y="236" width="920" height="56" class="nd-frame"/>
+<rect x="20" y="308" width="920" height="412" class="nd-frame"/>
+<text x="928" y="331" class="nd-s nd-e">K3s cluster</text>
+<path pathLength="1" style="--i:0" d="M88 44V68" class="nd-acc"/><path d="M88 76l-4 -8h8z" class="nd-headacc"/>
+<path pathLength="1" style="--i:1" d="M88 124V344" class="nd-acc"/><path d="M88 352l-4 -8h8z" class="nd-headacc"/>
+<path d="M152 352V132" class="nd-ret"/><path d="M152 124l-4 8h8z" class="nd-head"/>
+<text x="166" y="186" class="nd-s">replies return through public0 (policy routing)</text>
+<rect x="40" y="8" width="160" height="36" class="nd-box"/>
+<text x="120" y="31" class="nd-h nd-c">Internet</text>
+<rect x="40" y="76" width="160" height="48" class="nd-box"/>
+<text x="120" y="96" class="nd-h nd-c">Router</text>
+<text x="120" y="114" class="nd-m nd-c">203.0.113.1</text>
+<text x="180" y="260" class="nd-b">public0</text>
+<text x="180" y="279" class="nd-s">2nd NIC on every node, no IP address</text>
+<text x="462" y="260" class="nd-b">203.0.113.10</text>
+<text x="462" y="279" class="nd-s">MetalLB answers ARP</text>
+<text x="684" y="260" class="nd-h">nftables guard</text>
+<text x="684" y="279" class="nd-s">only tcp 80, 443, 2222, limited ICMP</text>
+<rect x="40" y="352" width="160" height="232" class="nd-box"/>
+<text x="120" y="452" class="nd-h nd-c">Traefik</text>
+<text x="120" y="471" class="nd-s nd-c">2 replicas</text>
+<text x="120" y="489" class="nd-s nd-c">80 redirects to 443</text>
+<path d="M200 384H582" class="nd-line"/><path d="M590 384l-8 -4v8z" class="nd-head"/>
+<text x="212" y="376" class="nd-s">trusted networks, without Anubis</text>
+<path pathLength="1" style="--i:2" d="M200 440H392" class="nd-acc"/><path d="M400 440l-8 -4v8z" class="nd-headacc"/>
+<text x="212" y="432" class="nd-s">HTTPS 443</text>
+<rect x="400" y="416" width="120" height="48" class="nd-box"/>
+<text x="460" y="436" class="nd-h nd-c">Anubis</text>
+<text x="460" y="454" class="nd-s nd-c">bot filter</text>
+<path pathLength="1" style="--i:3" d="M520 440H582" class="nd-acc"/><path d="M590 440l-8 -4v8z" class="nd-headacc"/>
+<text x="551" y="432" class="nd-m nd-c">3000</text>
+<path d="M200 500H582" class="nd-line"/><path d="M590 500l-8 -4v8z" class="nd-head"/>
+<text x="212" y="492" class="nd-s">SSH 2222, direct</text>
+<path d="M200 560H392" class="nd-line"/><path d="M400 560l-8 -4v8z" class="nd-head"/>
+<text x="212" y="552" class="nd-s">private addresses only</text>
+<rect x="400" y="536" width="120" height="48" class="nd-box"/>
+<text x="460" y="565" class="nd-h nd-c">Argo CD</text>
+<rect x="590" y="352" width="120" height="180" class="nd-box"/>
+<text x="650" y="434" class="nd-h nd-c">Gitea</text>
+<text x="650" y="453" class="nd-s nd-c">1 replica</text>
+<text x="650" y="471" class="nd-s nd-c">repos on PVC</text>
+<path d="M710 376H784" class="nd-line"/><path d="M792 376l-8 -4v8z" class="nd-head"/>
+<text x="748" y="368" class="nd-m nd-c">5432</text>
+<rect x="792" y="352" width="136" height="48" class="nd-box"/>
+<text x="860" y="372" class="nd-h nd-c">PostgreSQL</text>
+<text x="860" y="390" class="nd-s nd-c">2 nodes, via pgpool</text>
+<path d="M710 442H784" class="nd-line"/><path d="M792 442l-8 -4v8z" class="nd-head"/>
+<text x="748" y="434" class="nd-m nd-c">6379</text>
+<rect x="792" y="418" width="136" height="48" class="nd-box"/>
+<text x="860" y="438" class="nd-h nd-c">Valkey</text>
+<text x="860" y="456" class="nd-s nd-c">cluster, 6 pods</text>
+<path d="M710 508H784" class="nd-line"/><path d="M792 508l-8 -4v8z" class="nd-head"/>
+<text x="748" y="500" class="nd-m nd-c">3900</text>
+<rect x="792" y="484" width="136" height="48" class="nd-box"/>
+<text x="860" y="504" class="nd-h nd-c">Garage</text>
+<text x="860" y="522" class="nd-s nd-c">S3 storage, 3 replicas</text>
+<text x="40" y="626" class="nd-s">3 control planes, kube-vip</text>
+<text x="356" y="626" class="nd-m nd-e">192.168.10.50:6443</text>
+<text x="388" y="626" class="nd-s">5 workers</text>
+<text x="928" y="626" class="nd-s nd-e">pods can run on all eight nodes</text>
+<rect x="40" y="640" width="100" height="48" class="nd-box"/>
+<text x="90" y="660" class="nd-s nd-c">cp-1</text>
+<text x="90" y="678" class="nd-m nd-c">.100</text>
+<path d="M90 688V772" class="nd-line"/>
+<rect x="148" y="640" width="100" height="48" class="nd-box"/>
+<text x="198" y="660" class="nd-s nd-c">cp-2</text>
+<text x="198" y="678" class="nd-m nd-c">.101</text>
+<path d="M198 688V772" class="nd-line"/>
+<rect x="256" y="640" width="100" height="48" class="nd-box"/>
+<text x="306" y="660" class="nd-s nd-c">cp-3</text>
+<text x="306" y="678" class="nd-m nd-c">.102</text>
+<path d="M306 688V772" class="nd-line"/>
+<rect x="388" y="640" width="100" height="48" class="nd-box"/>
+<text x="438" y="660" class="nd-s nd-c">worker-1</text>
+<text x="438" y="678" class="nd-m nd-c">.150</text>
+<path d="M438 688V772" class="nd-line"/>
+<rect x="498" y="640" width="100" height="48" class="nd-box"/>
+<text x="548" y="660" class="nd-s nd-c">worker-2</text>
+<text x="548" y="678" class="nd-m nd-c">.151</text>
+<path d="M548 688V772" class="nd-line"/>
+<rect x="608" y="640" width="100" height="48" class="nd-box"/>
+<text x="658" y="660" class="nd-s nd-c">worker-3</text>
+<text x="658" y="678" class="nd-m nd-c">.152</text>
+<path d="M658 688V772" class="nd-line"/>
+<rect x="718" y="640" width="100" height="48" class="nd-box"/>
+<text x="768" y="660" class="nd-s nd-c">worker-4</text>
+<text x="768" y="678" class="nd-m nd-c">.153</text>
+<path d="M768 688V772" class="nd-line"/>
+<rect x="828" y="640" width="100" height="48" class="nd-box"/>
+<text x="878" y="660" class="nd-s nd-c">worker-5</text>
+<text x="878" y="678" class="nd-m nd-c">.154</text>
+<path d="M878 688V772" class="nd-line"/>
+<path d="M8 772H952" class="nd-rail"/>
+<text x="8" y="794" class="nd-s">Internal network, VLAN 10</text>
+<text x="196" y="794" class="nd-m">192.168.10.0/24</text>
+<text x="330" y="794" class="nd-s">gateway</text>
+<text x="388" y="794" class="nd-m">192.168.10.1</text>
+<text x="952" y="794" class="nd-s nd-e">1st NIC of every node</text>
+</svg>
