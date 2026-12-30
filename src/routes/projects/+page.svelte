@@ -8,6 +8,8 @@
 		work.platform(),
 		work.lemnos(),
 		work.internship(),
+		work.labPlatform(),
+		work.factory(),
 		work.tandem(),
 		work.kamur(),
 		work.gopteran()

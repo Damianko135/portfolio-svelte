@@ -49,7 +49,25 @@ for (const [path, lang, other] of [
 	});
 }
 
-for (const path of ['/', '/en', '/blog', '/blog/k3s-to-talos', '/projects', '/about', '/contact']) {
+const postPaths = [
+	'/blog/certificates-a-day-too-late',
+	'/blog/pull-configuration',
+	'/blog/prompt-rules',
+	'/blog/software-factory',
+	'/blog/git-push-to-live',
+	'/blog/deleting-nothing-by-accident'
+];
+
+for (const path of [
+	'/',
+	'/en',
+	'/blog',
+	'/blog/k3s-to-talos',
+	...postPaths,
+	'/projects',
+	'/about',
+	'/contact'
+]) {
 	test(`${path} does not scroll sideways on a phone`, async ({ page }) => {
 		await page.setViewportSize({ width: 360, height: 740 });
 		await page.goto(`${BASE}${path}`);
