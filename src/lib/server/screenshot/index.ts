@@ -5,6 +5,7 @@ import { store } from './store';
 import type { GetCachedOrGenerateOpts } from './types';
 
 const DEFAULT_CACHE_SECONDS = 7 * 24 * 60 * 60; // 7 days
+const RETRY_AFTER_SECONDS = 15 * 60; // At most one capture per project in this period, even if it fails
 const EXPIRED_CACHE_SECONDS = 60; // Pick up the refreshed screenshot on the next visit
 
 function imageResponse(image: ArrayBuffer, cacheSeconds: number): Response {
@@ -14,6 +15,23 @@ function imageResponse(image: ArrayBuffer, cacheSeconds: number): Response {
 			'Cache-Control': `public, max-age=${cacheSeconds}`
 		}
 	});
+}
+
+/** Claims the right to capture; false when another request did so recently */
+async function claimRefresh(bucket: R2Bucket, slug: string): Promise<boolean> {
+	const key = `refreshing/${slug}`;
+	const marker = await bucket.head(key);
+	if (marker && Date.now() - marker.uploaded.getTime() < RETRY_AFTER_SECONDS * 1000) return false;
+	// The condition lets only one of several simultaneous requests win
+	const claimed = await bucket.put(key, '', {
+		onlyIf: marker
+			? {
+					etagMatches: marker.etag,
+					uploadedBefore: new Date(Date.now() - RETRY_AFTER_SECONDS * 1000)
+				}
+			: { etagDoesNotMatch: '*' }
+	});
+	return claimed !== null;
 }
 
 export async function getCachedOrGenerate(
@@ -35,13 +53,22 @@ export async function getCachedOrGenerate(
 	};
 
 	const cached = await getCached(opts.bucket, slug);
-	if (!cached) return imageResponse(await refresh(), cacheSeconds);
-	if (cached.ageSeconds < cacheSeconds) return imageResponse(cached.image, cacheSeconds);
+	if (cached && cached.ageSeconds < cacheSeconds) return imageResponse(cached.image, cacheSeconds);
+
+	const mayRefresh = await claimRefresh(opts.bucket, slug);
+	if (!cached) {
+		if (!mayRefresh) throw new Error(`A capture of ${projectUrl} was already attempted recently`);
+		return imageResponse(await refresh(), cacheSeconds);
+	}
 
 	// Expired: a capture takes about 15 seconds, so show the old one and refresh in the background
-	waitUntil(
-		refresh().catch((error) => console.warn(`Keeping expired screenshot for ${projectUrl}:`, error))
-	);
+	if (mayRefresh) {
+		waitUntil(
+			refresh().catch((error) =>
+				console.warn(`Keeping expired screenshot for ${projectUrl}:`, error)
+			)
+		);
+	}
 	return imageResponse(cached.image, EXPIRED_CACHE_SECONDS);
 }
 

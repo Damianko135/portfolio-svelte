@@ -33,44 +33,12 @@ function createPlaceholderSvg(
 	</svg>`;
 }
 
-export const GET: RequestHandler = async ({ params, url }) => {
-	const { slug } = params;
-
-	// Get the project URL from query parameter
-	const projectUrl = url.searchParams.get('url');
-
-	if (!projectUrl) {
-		return new Response('Missing URL parameter', { status: 400 });
-	}
-
-	// Validate URL format and protocol
-	try {
-		const urlObj = new URL(projectUrl);
-
-		// Only allow http/https (prevents file://, javascript://, data:// mistakes)
-		if (!['http:', 'https:'].includes(urlObj.protocol)) {
-			return new Response('Invalid URL protocol', { status: 400 });
-		}
-
-		// Reject internal/localhost URLs (prevents deployment mistakes)
-		const hostname = urlObj.hostname.toLowerCase();
-		if (
-			hostname === 'localhost' ||
-			hostname.startsWith('127.') ||
-			hostname.startsWith('0.') ||
-			hostname === '::1'
-		) {
-			return new Response('Internal URLs not allowed', { status: 400 });
-		}
-	} catch (error) {
-		return new Response('Invalid URL format', { status: 400 });
-	}
-
-	// Find the project by URL
-	const matchingProject = (projects as Project[]).find((p) => p.url === projectUrl);
+export const GET: RequestHandler = async ({ params }) => {
+	// The id decides both the stored key and the captured URL, so callers can't mix the two
+	const matchingProject = (projects as Project[]).find((p) => String(p.id) === params.slug);
 
 	if (!matchingProject) {
-		return new Response('Invalid project URL', { status: 400 });
+		return new Response('Unknown project', { status: 404 });
 	}
 
 	const translate = m[matchingProject.name_key as keyof typeof m] as (() => string) | undefined;
@@ -98,7 +66,7 @@ export const GET: RequestHandler = async ({ params, url }) => {
 	}
 
 	try {
-		return await getCachedOrGenerate(projectUrl, slug, {
+		return await getCachedOrGenerate(matchingProject.url, String(matchingProject.id), {
 			bucket,
 			browser,
 			cacheSeconds: 7 * 24 * 60 * 60 // Cache for 7 days
@@ -109,7 +77,7 @@ export const GET: RequestHandler = async ({ params, url }) => {
 		return new Response(createPlaceholderSvg(projectName, false, 'error'), {
 			headers: {
 				'Content-Type': 'image/svg+xml',
-				'Cache-Control': 'public, max-age=3600' // Cache placeholder for 1 hour
+				'Cache-Control': 'public, max-age=60' // Another visitor may be generating it right now
 			}
 		});
 	}
