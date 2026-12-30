@@ -75,7 +75,10 @@ export default [
 			...sveltePlugin.configs.recommended.rules,
 			...(tailwindPlugin.configs['flat/recommended']?.[0]?.rules || {}),
 			'no-console': ['warn', { allow: ['warn', 'error'] }],
-			'tailwind-canonical-classes/tailwind-canonical-classes': 'warn'
+			'tailwind-canonical-classes/tailwind-canonical-classes': [
+				'warn',
+				{ cssPath: './src/app.css' }
+			]
 		}
 	},
 

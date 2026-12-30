@@ -33,7 +33,6 @@ vite.config.ts.timestamp-*
 /playwright-report/
 /blob-report/
 /playwright/.cache/
-/src/lib/screenshots
 
 # Paraglide
 src/lib/paraglide

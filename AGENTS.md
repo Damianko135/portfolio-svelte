@@ -7,8 +7,8 @@ Personal portfolio at https://dkorver.nl: SvelteKit 3, Svelte 5 (runes), Tailwin
 Use pnpm (version pinned in `package.json`).
 
 ```bash
-pnpm dev                 # http://localhost:5173, without the Cloudflare bindings
-pnpm preview             # production build in wrangler dev, with the bindings
+pnpm dev                 # http://localhost:5173
+pnpm preview             # production build in wrangler dev
 pnpm check               # type check
 pnpm eslint              # lint only
 pnpm lint                # careful: first runs Prettier with --write on the whole repo
@@ -20,8 +20,8 @@ pnpm exec playwright test tests/ui.spec.ts -g "theme toggle"                    
 BASE_URL=https://<preview-host> pnpm exec playwright test tests/ui.spec.ts      # against a deployed version
 ```
 
+- Right after `pnpm build`, the first request to `pnpm dev` can fail with a 500 while Paraglide regenerates its files. Reload once.
 - The pre-commit hook runs lint-staged and `pnpm check`. There is no other CI than the Cloudflare build.
-- `tests/example.spec.ts` visits playwright.dev, so it needs internet access.
 
 ## Deployment
 
@@ -54,8 +54,6 @@ Deploying by hand is `pnpm run deploy`. Plain `pnpm deploy` is a different comma
 **Links.** Spread `newTab(href)` from `#lib/utils.js` on links that can point to another site. A test checks that exactly those open in a new tab.
 
 **Contact form.** The action in `src/routes/contact/+page.server.ts` sends mail through Resend. When it returns a `field`, the page shows the error next to that field; other errors go in the box above the form. A valid submit with a key configured sends a real email, so mock the request in tests.
-
-**Screenshots.** `src/routes/api/screenshot`, `src/lib/server` and `src/lib/data/projects.json` (R2 and Browser Rendering) are still there, but no page uses them any more.
 
 ## Texts on the site
 

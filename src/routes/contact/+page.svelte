@@ -99,7 +99,7 @@
 			{:else}
 				<form
 					method="POST"
-					use:enhance={() => {
+					{@attach enhance(() => {
 						isSubmitting = true;
 						networkError = false;
 						corrected = false;
@@ -110,7 +110,7 @@
 							isSubmitting = false;
 							if (errorMessage || invalidField) await showError();
 						};
-					}}
+					})}
 					oninput={clearCorrected}
 					class="mt-5 flex flex-col gap-6"
 				>
