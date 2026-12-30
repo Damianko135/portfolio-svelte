@@ -5,7 +5,7 @@ const BASE = process.env['BASE_URL'] || 'http://localhost:5173';
 test('English pages render in English and links stay in English', async ({ page }) => {
 	await page.goto(`${BASE}/en/about`);
 	await expect(page.locator('html')).toHaveAttribute('lang', 'en');
-	await page.locator('header nav a', { hasText: 'Work' }).first().click();
+	await page.locator('header nav a', { hasText: 'Projects' }).first().click();
 	await expect(page).toHaveURL(/\/en\/projects$/);
 });
 

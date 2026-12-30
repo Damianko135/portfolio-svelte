@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 
 const BASE = process.env['BASE_URL'] || 'http://localhost:5173';
 
-test('work page lists the projects and links to the blog post', async ({ page }) => {
+test('projects page lists the projects and links to the blog post', async ({ page }) => {
 	await page.goto(`${BASE}/projects`);
 	await expect(page.locator('main li h3')).toHaveCount(6);
 	await page.locator('main').getByRole('link', { name: 'Git-platform' }).click();
