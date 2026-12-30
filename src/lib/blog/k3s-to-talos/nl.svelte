@@ -72,6 +72,10 @@
 	De server start opnieuw op met een vers systeem en je kan door naar de volgende. Dat wilde ik dus
 	ook voor het Git-platform.
 </p>
+<p>
+	Ook dat tweede netwerk ging hier een stuk makkelijker: dat staat nu gewoon in de config van de
+	server, zonder dat Ansible er nog achteraan moet.
+</p>
 <figure class="wide">
 	<NetworkDiagram parts={['talos-infra']} />
 	<figcaption class="text-muted-foreground mt-4 max-w-[65ch] text-sm">Op Talos.</figcaption>
