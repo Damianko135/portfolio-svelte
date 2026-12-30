@@ -43,6 +43,7 @@ export default [
 			...tsPlugin.configs.recommended.rules,
 
 			// TypeScript handles this
+			'no-undef': 'off',
 			'@typescript-eslint/no-unused-vars': 'off',
 
 			// Allow 'any' for now

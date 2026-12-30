@@ -1,4 +1,4 @@
-import { env } from '$env/dynamic/private';
+import { RESEND_API_KEY } from '$app/env/private';
 import { fail } from '@sveltejs/kit';
 import type { Actions } from './$types';
 
@@ -18,7 +18,7 @@ function escapeHtml(value: string): string {
 }
 
 export const actions = {
-	default: async ({ request, platform }) => {
+	default: async ({ request }) => {
 		const formData = await request.formData();
 		const name = asSafeTrimmedString(formData.get('name'));
 		const email = asSafeTrimmedString(formData.get('email'));
@@ -74,10 +74,8 @@ export const actions = {
 		}
 
 		try {
-			// Get Resend API key from environment
-			// In development: uses RESEND_API_KEY from .env via $env/dynamic/private
-			// In production (Cloudflare): uses platform.env.RESEND_API_KEY
-			const resendApiKey = platform?.env?.RESEND_API_KEY || env['RESEND_API_KEY'];
+			// Declared in src/env.ts: read from .env in development, from the Worker secret in production
+			const resendApiKey = RESEND_API_KEY;
 
 			if (!resendApiKey) {
 				console.error('RESEND_API_KEY not configured');

@@ -1,4 +1,3 @@
-import type { R2Bucket } from '@cloudflare/workers-types';
 import { putScreenshotObject } from '../r2/cache';
 
 const DEFAULT_CACHE_SECONDS = 7 * 24 * 60 * 60; // 7 days

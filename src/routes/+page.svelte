@@ -1,7 +1,7 @@
 <script lang="ts">
-	import { Icon, SectionDivider } from '$lib';
-	import * as m from '$lib/paraglide/messages.js';
-	import type { AboutItem, Interest } from '$lib/types';
+	import { Icon, SectionDivider } from '#lib';
+	import * as m from '#lib/paraglide/messages.js';
+	import type { AboutItem, Interest } from '#lib/types.ts';
 	import { fly } from 'svelte/transition';
 
 	// Using the new $state syntax for reactive variables
@@ -101,9 +101,9 @@
 							class="from-primary-500/12 to-secondary-500/12 border-primary-500/20 inline-flex items-center rounded-full border bg-linear-to-r px-4 py-2 backdrop-blur-sm"
 						>
 							<div class="bg-success-500 mr-3 h-2 w-2 rounded-full motion-safe:animate-pulse"></div>
-							<span class="type-kicker text-surface-700 dark:text-surface-300"
-								>{m.home_available()}</span
-							>
+							<span class="type-kicker text-surface-700 dark:text-surface-300">
+								{m.home_available()}
+							</span>
 						</div>
 
 						<h1 class="type-display">

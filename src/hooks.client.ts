@@ -1,8 +1,10 @@
-import type { HandleClientError } from '@sveltejs/kit';
-import { dev } from '$app/environment';
-import * as m from '$lib/paraglide/messages.js';
+import type { HandleClientError } from '@sveltejs/kit/hooks';
+import { dev } from '$app/env';
+import * as m from '#lib/paraglide/messages.js';
 
-export const handleError: HandleClientError = async ({ error, event, status, message }) => {
+export const handleError: HandleClientError = async ({ kind, error, event }) => {
+	const status = kind === 'unknown' ? 500 : error.status;
+
 	// Generate a simple error ID using timestamp and random
 	const errorId = `${Date.now()}-${Math.random().toString(36).substring(2, 9)}`;
 
@@ -11,7 +13,6 @@ export const handleError: HandleClientError = async ({ error, event, status, mes
 		console.error('Client error:', {
 			errorId,
 			status,
-			message,
 			error,
 			url: event.url
 		});

@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { Icon, SectionDivider } from '$lib';
-	import * as m from '$lib/paraglide/messages.js';
+	import { Icon, SectionDivider } from '#lib';
+	import * as m from '#lib/paraglide/messages.js';
 	import { onMount } from 'svelte';
 	import { fade, fly } from 'svelte/transition';
 
@@ -123,8 +123,9 @@
 					<div
 						class="from-primary-500/12 to-secondary-500/12 border-primary-500/20 inline-flex items-center rounded-full border bg-linear-to-r px-6 py-3 backdrop-blur-sm"
 					>
-						<span class="type-kicker text-surface-700 dark:text-surface-300">{m.about_story()}</span
-						>
+						<span class="type-kicker text-surface-700 dark:text-surface-300">
+							{m.about_story()}
+						</span>
 					</div>
 
 					<h1 class="type-display">
