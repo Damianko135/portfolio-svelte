@@ -269,7 +269,7 @@
 						/>
 					</a>
 					<a
-						href="mailto:damiankorver@gmail.com"
+						href="mailto:contact@dkorver.nl"
 						class="group bg-error-500 hover:bg-error-600 flex h-16 w-16 transform items-center justify-center rounded-2xl shadow-lg hover:scale-110 hover:shadow-2xl"
 						aria-label={m.ui_email()}
 					>

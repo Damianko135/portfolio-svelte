@@ -61,7 +61,7 @@
 	}
 
 	// Email obfuscation
-	const emailParts = ['damiankorver', 'gmail', 'com'];
+	const emailParts = ['contact', 'dkorver', 'nl'];
 	const getEmail = () => `${emailParts[0]}@${emailParts[1]}.${emailParts[2]}`;
 	const getObfuscatedEmail = () => `${emailParts[0]} [at] ${emailParts[1]} [dot] ${emailParts[2]}`;
 

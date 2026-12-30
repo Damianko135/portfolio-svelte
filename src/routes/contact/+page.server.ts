@@ -3,7 +3,7 @@ import { fail } from '@sveltejs/kit';
 import * as m from '#lib/paraglide/messages.js';
 import type { Actions } from './$types';
 
-const CONTACT_EMAIL = 'damiankorver@gmail.com';
+const CONTACT_EMAIL = 'contact@dkorver.nl';
 const RESEND_TIMEOUT_MS = 10_000;
 
 function asSafeTrimmedString(value: { toString(): string } | null): string {
@@ -110,7 +110,7 @@ export const actions = {
 				},
 				signal: controller.signal,
 				body: JSON.stringify({
-					from: 'Portfolio Contact Form <onboarding@resend.dev>', // You'll update this with your domain
+					from: 'Portfolio contactformulier <portfolio@dkorver.nl>', // dkorver.nl must be verified in Resend
 					to: CONTACT_EMAIL,
 					reply_to: email, // Visitor's email
 					subject: `Portfolio Contact: ${name}`,

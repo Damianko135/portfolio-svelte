@@ -28,7 +28,7 @@ test('email reveal shows real email and prevents navigation', async ({ page }) =
 	await page.goto(`${BASE}/contact`);
 
 	// Find the obfuscated email button (use the username to locate it reliably)
-	const emailButton = page.locator('button', { hasText: 'damiankorver' });
+	const emailButton = page.locator('button', { hasText: 'dkorver' });
 	await expect(emailButton).toBeVisible();
 
 	// Click to reveal the real email (client-side change occurs before the mailto)
